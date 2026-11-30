@@ -96,5 +96,123 @@ button:focus-visible {
   animation: summonProgress 2.3s ease-out both;
 }
 
+/* レアリティ別カード演出 */
+.rarity-effect {
+  isolation: isolate;
+  transition: box-shadow 0.4s ease;
+}
+
+.rarity-effect > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rarity-effect::before,
+.rarity-effect::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* N：白い輝き */
+.rarity-n::before {
+  background: radial-gradient(circle, rgba(255,255,255,.55), transparent 65%);
+  animation: rarityGlow 2s ease-in-out infinite;
+}
+
+/* R：青い輝き */
+.rarity-r::before {
+  background: radial-gradient(circle, rgba(96,165,250,.65), transparent 65%);
+  animation: rarityGlow 1.8s ease-in-out infinite;
+}
+
+/* SR：紫のオーラ */
+.rarity-sr::before {
+  background: radial-gradient(circle, rgba(192,132,252,.75), transparent 65%);
+  animation: rarityGlow 1.5s ease-in-out infinite;
+}
+
+/* SSR：金色のフラッシュ */
+.rarity-ssr::before {
+  background: conic-gradient(
+    transparent,
+    rgba(255,215,90,.85),
+    transparent,
+    rgba(255,245,180,.8),
+    transparent
+  );
+  animation: rarityRotate 3s linear infinite;
+}
+
+/* UR：赤と金のオーラ */
+.rarity-ur::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(255,50,80,.9),
+    rgba(255,210,80,.9),
+    transparent
+  );
+  animation: rarityRotate 1.8s linear infinite;
+}
+
+.rarity-ur {
+  animation: rarityShake 0.35s ease-in-out 2;
+}
+
+/* LR：虹色のレジェンド演出 */
+.rarity-lr::before {
+  background: conic-gradient(
+    red,
+    orange,
+    yellow,
+    lime,
+    cyan,
+    blue,
+    violet,
+    red
+  );
+  animation: rarityRotate 1.5s linear infinite;
+}
+
+.rarity-lr::after {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,.85) 45%,
+    transparent 65%
+  );
+  animation: rarityShine 1.2s ease-in-out infinite;
+}
+
+.rarity-lr {
+  animation: rarityShake 0.25s ease-in-out 3;
+  box-shadow: 0 0 35px rgba(255,215,0,.9);
+}
+
+@keyframes rarityGlow {
+  0%, 100% { opacity: .25; transform: scale(.85); }
+  50% { opacity: .9; transform: scale(1.15); }
+}
+
+@keyframes rarityRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rarityShine {
+  from { transform: translateX(-45%) rotate(15deg); }
+  to { transform: translateX(45%) rotate(15deg); }
+}
+
+@keyframes rarityShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+
 
 
