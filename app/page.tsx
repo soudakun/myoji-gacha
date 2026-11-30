@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Sparkles,
   Heart,
@@ -119,7 +119,114 @@ export default function Home() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [history, setHistory] = useState<Surname[]>([]);
   const [message, setMessage] = useState("運命の名字に出会おう。");
+  // ガチャサウンド用の音声エンジン
+const audioContextRef = useRef<AudioContext | null>(null);
 
+const playGachaSound = (type: string) => {
+  try {
+    const AudioContextClass = window.AudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!audioContextRef.current) {
+      audioContextRef.current = new AudioContextClass();
+    }
+
+    const ctx = audioContextRef.current;
+
+    if (ctx.state === "suspended") {
+      void ctx.resume();
+    }
+
+    const playTone = (
+      frequency: number,
+      delay: number,
+      duration: number,
+      volume: number,
+      wave: OscillatorType = "sine"
+    ) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      const start = ctx.currentTime + delay;
+
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(
+        volume,
+        start + 0.025
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        start + duration
+      );
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.05);
+    };
+
+    // ガチャ開始音
+    if (type === "summon") {
+      playTone(392, 0, 0.25, 0.12);
+      playTone(523, 0.18, 0.25, 0.12);
+      playTone(784, 0.36, 0.45, 0.14, "triangle");
+      return;
+    }
+
+    // N・R：軽い開封音
+    if (type === "N" || type === "R") {
+      playTone(523, 0, 0.18, 0.10);
+      playTone(659, 0.12, 0.25, 0.10);
+      return;
+    }
+
+    // SR：上昇する音
+    if (type === "SR") {
+      playTone(523, 0, 0.2, 0.12);
+      playTone(659, 0.15, 0.2, 0.12);
+      playTone(784, 0.3, 0.3, 0.14);
+      return;
+    }
+
+    // SSR：金色のファンファーレ
+    if (type === "SSR") {
+      playTone(523, 0, 0.3, 0.14);
+      playTone(659, 0.15, 0.3, 0.14);
+      playTone(784, 0.3, 0.4, 0.15);
+      playTone(1047, 0.55, 0.7, 0.16, "triangle");
+      return;
+    }
+
+    // UR：重厚なサウンド
+    if (type === "UR") {
+      playTone(196, 0, 0.5, 0.15, "sawtooth");
+      playTone(392, 0.2, 0.4, 0.14);
+      playTone(587, 0.45, 0.5, 0.15);
+      playTone(880, 0.7, 0.8, 0.16, "triangle");
+      return;
+    }
+
+    // LR：伝説のファンファーレ
+    if (type === "LR") {
+      playTone(261, 0, 0.7, 0.16, "triangle");
+      playTone(392, 0.25, 0.7, 0.16);
+      playTone(523, 0.5, 0.7, 0.16);
+      playTone(659, 0.75, 0.8, 0.16);
+      playTone(784, 1.0, 1.0, 0.17, "triangle");
+      playTone(1047, 1.3, 1.3, 0.18, "triangle");
+      return;
+    }
+  } catch (error) {
+    console.error("サウンドを再生できませんでした", error);
+  }
+};
+　
+  
   const draw = () => {
     if (coins < 100) {
       setMessage("コインが足りません！");
@@ -127,6 +234,7 @@ export default function Home() {
     }
 
     if (isSummoning) return;
+    playGachaSound("summon");
 
     const result =
       surnames[Math.floor(Math.random() * surnames.length)];
@@ -140,6 +248,7 @@ export default function Home() {
     window.setTimeout(() => {
       setCard(result);
       setHistory((value) => [result, ...value]);
+      playGachaSound(result.rarity);
       setMessage("新しい名字を発見しました！");
       setIsSummoning(false);
     }, 2400);
