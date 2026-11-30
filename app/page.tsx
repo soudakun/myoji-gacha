@@ -214,13 +214,13 @@ const draw = () => {
                   </span>
                 </div>
 
-                <div className={`relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
+                <div className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
   card.rarity === "LR"
-    ? "shadow-amber-300/80"
+    ? "shadow-amber-300/90"
     : card.rarity === "UR"
-    ? "shadow-rose-300/70"
+    ? "shadow-rose-300/80"
     : card.rarity === "SSR"
-    ? "shadow-amber-200/70"
+    ? "shadow-amber-200/80"
     : ""
 }`}>
                   <div className="relative overflow-hidden rounded-[1.3rem] border border-white/40 px-5 py-8 text-center text-white">
