@@ -300,12 +300,12 @@ return (
     {/* メイン画面 */}
     <div className={`${activeTab === "ガチャ" ? "flex" : "hidden"} mx-auto w-full max-w-xl min-h-0 flex-1 flex-col px-4 py-2`}>
       {/* タイトル */}
-      <section className="shrink-0 py-2 text-center">
+      <section className="shrink-0 py-1 text-center">
         <div className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-600">
           <Sparkles size={12} />
           日本全国の名字をコレクション
         </div>
-        <h2 className="mt-1 text-xl font-black leading-tight">
+        <h2 className="mt-0.5 text-lg font-black leading-tight">
           運命の名字と出会おう。
         </h2>
       </section>
@@ -454,37 +454,6 @@ return (
           <p className="mt-1 text-base font-black">{favorites.length}</p>
           <p className="text-[9px] font-bold text-slate-400">お気に入り</p>
         </div>
-      </section>
-
-      {/* サウンド設定 */}
-      <section className="mt-2 flex shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2">
-        <span className="shrink-0 text-xs font-bold text-slate-600">
-          サウンド
-        </span>
-        <button
-          type="button"
-          onClick={() => setSoundEnabled((value) => !value)}
-          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black ${
-            soundEnabled
-              ? "bg-indigo-100 text-indigo-700"
-              : "bg-slate-100 text-slate-500"
-          }`}
-        >
-          {soundEnabled ? "ON" : "OFF"}
-        </button>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          value={soundVolume}
-          onChange={(event) => setSoundVolume(Number(event.target.value))}
-          disabled={!soundEnabled}
-          className="min-w-0 flex-1 accent-indigo-600"
-        />
-        <span className="w-8 shrink-0 text-right text-[10px] font-bold text-slate-500">
-          {soundVolume}%
-        </span>
       </section>
 
       <p className="shrink-0 py-1 text-center text-[8px] font-bold tracking-widest text-slate-300">
