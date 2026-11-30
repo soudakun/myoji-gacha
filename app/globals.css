@@ -213,6 +213,131 @@ button:focus-visible {
   75% { transform: translateX(3px); }
 }
 
+/* LR限定・レジェンド演出 */
+.legendary-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, rgba(255, 220, 100, .45), transparent 55%),
+    linear-gradient(135deg, rgba(30, 10, 70, .96), rgba(90, 20, 100, .96));
+  animation: legendaryScreen 3.2s ease-in-out forwards;
+}
 
+.legendary-flash {
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    transparent,
+    rgba(255, 255, 255, .85),
+    rgba(255, 215, 80, .8),
+    transparent,
+    rgba(255, 100, 220, .7),
+    transparent
+  );
+  animation: legendaryRotate 2.5s linear infinite;
+}
+
+.legendary-particles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, #fff 1px, transparent 2px),
+    radial-gradient(circle, #ffe58a 2px, transparent 3px),
+    radial-gradient(circle, #f0abfc 1px, transparent 2px);
+  background-size: 45px 45px, 75px 75px, 95px 95px;
+  animation: legendaryParticles 2s ease-out infinite;
+}
+
+.legendary-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: white;
+  animation: legendaryText 3.2s ease-in-out forwards;
+  text-shadow: 0 0 20px rgba(255, 215, 100, .9);
+}
+
+.legendary-crown {
+  font-size: 76px;
+  color: #ffe58a;
+  animation: legendaryCrown 1s ease-in-out infinite alternate;
+}
+
+.legendary-subtitle {
+  font-size: 10px;
+  letter-spacing: .45em;
+  color: #ffe8a3;
+  font-weight: 900;
+}
+
+.legendary-title {
+  margin-top: 14px;
+  font-size: clamp(38px, 11vw, 64px);
+  font-weight: 1000;
+  letter-spacing: .08em;
+  background: linear-gradient(90deg, #fff, #ffe58a, #fff, #f0abfc);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 15px rgba(255, 215, 100, .9));
+}
+
+.legendary-rank {
+  margin-top: 5px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: .7em;
+  color: #ffe58a;
+}
+
+.legendary-line {
+  width: 180px;
+  height: 2px;
+  margin: 22px auto;
+  background: linear-gradient(90deg, transparent, #ffe58a, white, #ffe58a, transparent);
+}
+
+.legendary-message {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+
+@keyframes legendaryScreen {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes legendaryRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes legendaryParticles {
+  0% { transform: translateY(30px); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+
+@keyframes legendaryText {
+  0% { opacity: 0; transform: scale(.5); }
+  18% { opacity: 1; transform: scale(1.1); }
+  35% { transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+@keyframes legendaryCrown {
+  from { transform: translateY(5px) scale(.95); }
+  to { transform: translateY(-8px) scale(1.08); }
+}
 
 
