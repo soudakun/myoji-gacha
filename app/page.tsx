@@ -214,7 +214,20 @@ const draw = () => {
                   </span>
                 </div>
 
-                <div className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
+                <div {card.rarity === "LR" && (
+  <div className="legendary-overlay">
+    <div className="legendary-flash" />
+    <div className="legendary-particles" />
+    <div className="legendary-content">
+      <div className="legendary-crown">♛</div>
+      <p className="legendary-subtitle">THE ULTIMATE DISCOVERY</p>
+      <h2 className="legendary-title">LEGENDARY</h2>
+      <p className="legendary-rank">RARE</p>
+      <div className="legendary-line" />
+      <p className="legendary-message">伝説の名字、降臨。</p>
+    </div>
+  </div>
+)} className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
   card.rarity === "LR"
     ? "shadow-amber-300/90"
     : card.rarity === "UR"
