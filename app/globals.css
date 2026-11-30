@@ -41,3 +41,60 @@ button:focus-visible {
   background: #c7d2fe;
   color: #312e81;
 }
+
+@keyframes summonCard {
+  0% {
+    opacity: 0;
+    transform: translateY(50px) rotateY(180deg) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-8px) rotateY(0deg) scale(1.08);
+  }
+  100% {
+    transform: translateY(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes summonRays {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(360deg) scale(1.15);
+  }
+}
+
+@keyframes summonProgress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.card-reveal {
+  animation: summonCard 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-style: preserve-3d;
+}
+
+.summon-card {
+  animation: summonCard 2.2s ease-in-out infinite;
+}
+
+.summon-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 12deg,
+    rgba(255, 255, 255, 0.12) 13deg 15deg
+  );
+  animation: summonRays 12s linear infinite;
+}
+
+.summon-progress {
+  animation: summonProgress 2.3s ease-out both;
+}
+
+
+
