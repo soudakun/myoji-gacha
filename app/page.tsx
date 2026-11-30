@@ -112,6 +112,23 @@ const rarityStyle: Record<
   },
 };
 
+const getPopulationNumber = (population: string) => {
+  if (population.includes("数百人")) return 300;
+  if (population.includes("数千人")) return 3000;
+  if (population.includes("非常に珍しい")) return 1;
+
+  const man = population.match(/([\d.]+)万人/);
+  if (man) return Number(man[1]) * 10000;
+
+  const thousand = population.match(/([\d.]+)千人/);
+  if (thousand) return Number(thousand[1]) * 1000;
+
+  const hundred = population.match(/([\d.]+)百人/);
+  if (hundred) return Number(hundred[1]) * 100;
+
+  return 0;
+};
+
 export default function Home() {
   const [coins, setCoins] = useState(1000);
   const [count, setCount] = useState(0);
@@ -123,6 +140,9 @@ export default function Home() {
   const [soundEnabled, setSoundEnabled] = useState(true);
 const [soundVolume, setSoundVolume] = useState(70);
   const [activeTab, setActiveTab] = useState("ガチャ");
+  const [sortMode, setSortMode] = useState("rarity");
+const [filterMode, setFilterMode] = useState("all");
+const [searchText, setSearchText] = useState("");
   // ガチャサウンド用の音声エンジン
 const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -465,61 +485,218 @@ return (
     {activeTab !== "ガチャ" && (
       <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
 
+        
         {/* 図鑑 */}
-        {activeTab === "図鑑" && (
-          <section>
-            <p className="text-xs font-black tracking-widest text-indigo-500">MYOJI LIBRARY</p>
-            <h2 className="mt-1 text-2xl font-black">名字図鑑</h2>
-            <p className="mt-1 text-sm text-slate-500">出会った名字をコレクションしよう。</p>
+        {activeTab === "図鑑" && (() => {
+          const obtainedNames = new Set(history.map((item) => item.name));
 
-            <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-bold">図鑑の収集状況</span>
-                <span className="font-black text-indigo-600">
-                  {new Set(history.map((item) => item.name)).size} / {surnames.length}
-                </span>
+          const filteredSurnames = surnames
+            .filter((surname) => {
+              const obtained = obtainedNames.has(surname.name);
+
+              if (filterMode === "obtained" && !obtained) return false;
+              if (filterMode === "unobtained" && obtained) return false;
+
+              const keyword = searchText.trim();
+              if (
+                keyword &&
+                !surname.name.includes(keyword) &&
+                !surname.reading.includes(keyword)
+              ) return false;
+
+              return true;
+            })
+            .sort((a, b) => {
+              if (sortMode === "rarity") {
+                const order = ["N", "R", "SR", "SSR", "UR", "LR"];
+                return order.indexOf(a.rarity) - order.indexOf(b.rarity);
+              }
+
+              if (sortMode === "obtained") {
+                const aIndex = history.findIndex((item) => item.name === a.name);
+                const bIndex = history.findIndex((item) => item.name === b.name);
+
+                if (aIndex === -1 && bIndex === -1) return 0;
+                if (aIndex === -1) return 1;
+                if (bIndex === -1) return -1;
+
+                return aIndex - bIndex;
+              }
+
+              if (sortMode === "populationDesc") {
+                return getPopulationNumber(b.population) - getPopulationNumber(a.population);
+              }
+
+              if (sortMode === "populationAsc") {
+                return getPopulationNumber(a.population) - getPopulationNumber(b.population);
+              }
+
+              if (sortMode === "alphabetical") {
+                return a.reading.localeCompare(b.reading, "ja");
+              }
+
+              return 0;
+            });
+
+          return (
+            <section>
+              <p className="text-xs font-black tracking-widest text-indigo-500">
+                MYOJI LIBRARY
+              </p>
+              <h2 className="mt-1 text-2xl font-black">名字図鑑</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                並び替えや検索で、名字を探そう。
+              </p>
+
+              {/* 収集状況 */}
+              <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold">図鑑の収集状況</span>
+                  <span className="font-black text-indigo-600">
+                    {obtainedNames.size} / {surnames.length}
+                  </span>
+                </div>
+
+                <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
+                    style={{
+                      width: `${(obtainedNames.size / surnames.length) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                <p className="mt-2 text-right text-xs font-bold text-slate-400">
+                  {Math.floor((obtainedNames.size / surnames.length) * 100)}% COMPLETE
+                </p>
               </div>
-              <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
-                  style={{
-                    width: `${(new Set(history.map((item) => item.name)).size / surnames.length) * 100}%`,
-                  }}
+
+              {/* 検索 */}
+              <div className="mt-4">
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(event) => setSearchText(event.target.value)}
+                  placeholder="名字・読み方で検索"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-400"
                 />
               </div>
-              <p className="mt-2 text-right text-xs font-bold text-slate-400">
-                {Math.floor((new Set(history.map((item) => item.name)).size / surnames.length) * 100)}% COMPLETE
-              </p>
-            </div>
 
-            <div className="mt-4 space-y-2">
-              {surnames.map((surname) => {
-                const obtained = history.some((item) => item.name === surname.name);
-                const rarity = rarityStyle[surname.rarity];
+              {/* 並び替え */}
+              <div className="mt-4">
+                <p className="mb-2 text-xs font-black text-slate-500">
+                  並び替え
+                </p>
+                <select
+                  value={sortMode}
+                  onChange={(event) => setSortMode(event.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-700 outline-none"
+                >
+                  <option value="rarity">レアリティ順</option>
+                  <option value="obtained">取得順（新しい順）</option>
+                  <option value="populationDesc">人口が多い順</option>
+                  <option value="populationAsc">人口が少ない順</option>
+                  <option value="alphabetical">五十音順</option>
+                </select>
+              </div>
 
-                return (
-                  <div key={surname.name} className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${obtained ? rarity.border : "border-slate-100"}`}>
-                    <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${obtained ? `bg-gradient-to-br ${rarity.color} text-white` : "bg-slate-100 text-slate-300"}`}>
-                      {obtained ? (
-                        <span className="text-xl font-black">{surname.name}</span>
-                      ) : (
-                        <span className="text-xl font-black">?</span>
-                      )}
+              {/* 絞り込み */}
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {[
+                  { value: "all", label: "すべて" },
+                  { value: "obtained", label: "発見済み" },
+                  { value: "unobtained", label: "未発見" },
+                ].map((filter) => (
+                  <button
+                    key={filter.value}
+                    onClick={() => setFilterMode(filter.value)}
+                    className={`rounded-xl py-2.5 text-xs font-bold ${
+                      filterMode === filter.value
+                        ? "bg-indigo-600 text-white"
+                        : "bg-white text-slate-500 border border-slate-200"
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* 名字一覧 */}
+              <div className="mt-4 flex items-center justify-between">
+                <h3 className="font-black">名字一覧</h3>
+                <span className="text-xs font-bold text-slate-400">
+                  {filteredSurnames.length}件
+                </span>
+              </div>
+
+              <div className="mt-2 space-y-2">
+                {filteredSurnames.map((surname) => {
+                  const obtained = obtainedNames.has(surname.name);
+                  const rarity = rarityStyle[surname.rarity];
+
+                  return (
+                    <div
+                      key={surname.name}
+                      className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${
+                        obtained ? rarity.border : "border-slate-100"
+                      }`}
+                    >
+                      <div
+                        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${
+                          obtained
+                            ? `bg-gradient-to-br ${rarity.color} text-white`
+                            : "bg-slate-100 text-slate-300"
+                        }`}
+                      >
+                        {obtained ? (
+                          <span className="text-xl font-black">
+                            {surname.name}
+                          </span>
+                        ) : (
+                          <span className="text-xl font-black">?</span>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black">
+                          {obtained ? surname.name : "？？？？"}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {obtained ? surname.reading : "未発見"}
+                        </p>
+                        <p className="mt-1 text-[10px] font-bold text-indigo-500">
+                          {surname.rarity} · {rarity.label}
+                        </p>
+                        <p className="text-[10px] text-slate-400">
+                          人口：{surname.population}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`rounded-full px-2 py-1 text-[10px] font-black ${
+                          obtained
+                            ? "bg-emerald-50 text-emerald-600"
+                            : "bg-slate-100 text-slate-400"
+                        }`}
+                      >
+                        {obtained ? "発見済み" : "未発見"}
+                      </span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-black">{obtained ? surname.name : "？？？？"}</p>
-                      <p className="text-xs text-slate-500">{obtained ? surname.reading : "未発見"}</p>
-                      <p className="mt-1 text-[10px] font-bold text-indigo-500">{surname.rarity}</p>
-                    </div>
-                    <span className={`rounded-full px-3 py-1 text-[10px] font-black ${obtained ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>
-                      {obtained ? "発見済み" : "未発見"}
-                    </span>
+                  );
+                })}
+
+                {filteredSurnames.length === 0 && (
+                  <div className="rounded-2xl bg-white p-8 text-center">
+                    <p className="font-bold text-slate-500">
+                      該当する名字がありません
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                )}
+              </div>
+            </section>
+          );
+        })()}
+
 
         {/* ミッション */}
         {activeTab === "ミッション" && (
