@@ -2,98 +2,350 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Heart, Coins, BookOpen, Trophy, ChevronRight } from "lucide-react";
+import {
+  Sparkles,
+  Heart,
+  Coins,
+  BookOpen,
+  Trophy,
+  Star,
+  Zap,
+  Crown,
+  ChevronRight,
+  RotateCcw,
+} from "lucide-react";
+
+type Surname = {
+  name: string;
+  reading: string;
+  rarity: string;
+  population: string;
+  description: string;
+};
+
+const surnames: Surname[] = [
+  {
+    name: "佐藤",
+    reading: "さとう",
+    rarity: "N",
+    population: "約185万人",
+    description: "日本を代表する名字のひとつ。東日本を中心に全国に広く分布しています。",
+  },
+  {
+    name: "鈴木",
+    reading: "すずき",
+    rarity: "R",
+    population: "約178万人",
+    description: "静岡県や愛知県などに多く見られる、日本を代表する名字です。",
+  },
+  {
+    name: "高橋",
+    reading: "たかはし",
+    rarity: "N",
+    population: "約138万人",
+    description: "橋のある地形に由来するとされる名字です。",
+  },
+  {
+    name: "田中",
+    reading: "たなか",
+    rarity: "SR",
+    population: "約130万人",
+    description: "田の中央や田の中に由来するとされる名字です。",
+  },
+  {
+    name: "小鳥遊",
+    reading: "たかなし",
+    rarity: "SSR",
+    population: "約数百人",
+    description: "珍しい読み方で知られる名字。鷹がいない場所という言葉遊びに由来する説があります。",
+  },
+  {
+    name: "勅使河原",
+    reading: "てしがわら",
+    rarity: "UR",
+    population: "約数千人",
+    description: "長い文字数が特徴的な名字。地域的な由来を持つ珍しい名字です。",
+  },
+  {
+    name: "四月一日",
+    reading: "わたぬき",
+    rarity: "LR",
+    population: "非常に珍しい",
+    description: "難読名字として知られています。春に綿を抜く習慣に由来するという説があります。",
+  },
+];
+
+const rarityStyle: Record<string, { color: string; border: string; label: string }> = {
+  N: { color: "from-slate-400 to-slate-600", border: "border-slate-300", label: "NORMAL" },
+  R: { color: "from-sky-400 to-blue-600", border: "border-sky-300", label: "RARE" },
+  SR: { color: "from-violet-400 to-purple-700", border: "border-violet-300", label: "SUPER RARE" },
+  SSR: { color: "from-amber-300 to-orange-600", border: "border-amber-300", label: "SUPER SUPER RARE" },
+  UR: { color: "from-rose-400 to-pink-700", border: "border-rose-300", label: "ULTRA RARE" },
+  LR: { color: "from-yellow-300 via-amber-400 to-yellow-600", border: "border-yellow-300", label: "LEGEND RARE" },
+};
 
 export default function Home() {
   const [coins, setCoins] = useState(1000);
   const [count, setCount] = useState(0);
-  const [surname, setSurname] = useState("？？？");
+  const [card, setCard] = useState<Surname | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [history, setHistory] = useState<Surname[]>([]);
+  const [message, setMessage] = useState("運命の名字に出会おう。");
 
   const draw = () => {
-    if (coins < 100) return;
-    setCoins((c) => c - 100);
-    setCount((c) => c + 1);
-    const names = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺"];
-    setSurname(names[Math.floor(Math.random() * names.length)]);
+    if (coins < 100) {
+      setMessage("コインが足りません！");
+      return;
+    }
+
+    const result = surnames[Math.floor(Math.random() * surnames.length)];
+
+    setCoins((value) => value - 100);
+    setCount((value) => value + 1);
+    setCard(result);
+    setHistory((value) => [result, ...value]);
+    setMessage("新しい名字を発見しました！");
   };
 
+  const toggleFavorite = () => {
+    if (!card) return;
+
+    setFavorites((value) =>
+      value.includes(card.name)
+        ? value.filter((name) => name !== card.name)
+        : [...value, card.name]
+    );
+  };
+
+  const resetCard = () => {
+    setCard(null);
+    setMessage("次の名字との出会いを待っています。");
+  };
+
+  const isFavorite = card ? favorites.includes(card.name) : false;
+  const style = card ? rarityStyle[card.rarity] : null;
+
   return (
-    <main className="min-h-screen bg-[#f7f8fc] text-slate-800">
-      <header className="flex items-center justify-between px-5 py-4 bg-white border-b border-slate-100">
-        <div>
-          <p className="text-xs tracking-[0.25em] text-indigo-500 font-bold">JAPANESE SURNAME COLLECTION</p>
-          <h1 className="text-2xl font-black tracking-tight">名字ガチャ</h1>
-        </div>
-        <div className="flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-amber-600 font-bold">
-          <Coins size={19} />
-          {coins.toLocaleString()}
+    <main className="min-h-screen bg-[#f7f8fd] text-slate-800 pb-12">
+      <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-4">
+          <div>
+            <p className="text-[9px] font-black tracking-[0.25em] text-indigo-500">
+              JAPANESE SURNAME COLLECTION
+            </p>
+            <h1 className="text-2xl font-black tracking-tight">名字ガチャ</h1>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-4 py-2 font-black text-amber-600">
+            <Coins size={18} />
+            {coins.toLocaleString()}
+          </div>
         </div>
       </header>
 
-      <section className="max-w-xl mx-auto px-5 pt-8 pb-10">
-        <div className="text-center mb-7">
-          <p className="text-sm font-bold text-indigo-500 mb-2">日本全国の名字を集めよう</p>
-          <h2 className="text-3xl font-black leading-tight">
-            あなたは、まだ知らない<br />
-            名字に出会える。
+      <div className="mx-auto max-w-xl px-5">
+        <section className="pt-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-600">
+            <Sparkles size={14} />
+            日本全国の名字をコレクション
+          </div>
+          <h2 className="text-3xl font-black leading-tight tracking-tight">
+            まだ知らない名字と、<br />
+            運命の出会いを。
           </h2>
-          <p className="text-sm text-slate-500 mt-3">
-            ガチャを引いて、名字カードをコレクション！
+          <p className="mt-3 text-sm text-slate-500">
+            一枚ずつ集める、あなただけの名字図鑑。
           </p>
-        </div>
+        </section>
 
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 p-6 text-white shadow-xl shadow-indigo-200">
-          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full border-[25px] border-white/10" />
-          <div className="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
-          <div className="relative text-center py-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-xs font-bold mb-5">
-              <Sparkles size={14} /> SURNAME GACHA
+        <section className="mt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-black tracking-widest text-indigo-500">
+                SURNAME SUMMON
+              </p>
+              <h3 className="text-xl font-black">名字召喚</h3>
             </div>
-            <div className="text-6xl mb-4">✦</div>
-            <p className="text-sm text-white/80">次に出会う名字は……</p>
-            <div className="mt-3 mb-6 rounded-2xl bg-white/15 border border-white/25 p-5 backdrop-blur-sm">
-              <p className="text-4xl font-black tracking-widest">{surname}</p>
-              <p className="text-xs text-white/75 mt-2">
-                {count === 0 ? "運命の一枚を引こう" : "今回のガチャ結果"}
+            <div className="rounded-full bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow-sm">
+              <Sparkles size={13} className="mr-1 inline" />
+              1回 100 COIN
+            </div>
+          </div>
+
+          <div className="rounded-[2rem] border border-indigo-100 bg-white p-4 shadow-xl shadow-indigo-100/50">
+            {card && style ? (
+              <div className="animate-[fadeIn_0.5s_ease-out]">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs font-black tracking-widest text-indigo-500">
+                    NEW DISCOVERY
+                  </span>
+                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-600">
+                    CARD No. {count.toString().padStart(4, "0")}
+                  </span>
+                </div>
+
+                <div className={`relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-lg`}>
+                  <div className="relative overflow-hidden rounded-[1.3rem] border border-white/40 px-5 py-8 text-center text-white">
+                    <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[20px] border-white/10" />
+                    <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+
+                    <div className="relative">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/20 px-4 py-2 text-[10px] font-black tracking-[0.2em]">
+                        <Star size={13} />
+                        {style.label}
+                      </div>
+
+                      <div className="my-7">
+                        <p className="text-sm font-bold tracking-[0.3em] text-white/80">
+                          {card.reading}
+                        </p>
+                        <h3 className="mt-2 text-6xl font-black tracking-[0.15em] drop-shadow-lg">
+                          {card.name}
+                        </h3>
+                      </div>
+
+                      <div className="mx-auto max-w-xs rounded-2xl border border-white/30 bg-white/15 p-4 backdrop-blur-sm">
+                        <p className="text-xs font-bold text-white/70">推定人口</p>
+                        <p className="mt-1 text-2xl font-black">{card.population}</p>
+                      </div>
+
+                      <div className="mt-5 text-xs font-bold leading-6 text-white/90">
+                        {card.description}
+                      </div>
+
+                      <div className="mt-7 flex items-center justify-center gap-2 text-xs font-black tracking-[0.2em] text-white/70">
+                        <Sparkles size={14} />
+                        MYOJI COLLECTION
+                        <Sparkles size={14} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button
+                    onClick={toggleFavorite}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border py-3 font-bold transition ${
+                      isFavorite
+                        ? "border-rose-200 bg-rose-50 text-rose-500"
+                        : "border-slate-200 bg-white text-slate-600"
+                    }`}
+                  >
+                    <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
+                    {isFavorite ? "お気に入り済み" : "お気に入り"}
+                  </button>
+                  <button
+                    onClick={resetCard}
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-indigo-50 py-3 font-bold text-indigo-600"
+                  >
+                    <RotateCcw size={17} />
+                    次のガチャへ
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[1.5rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-5 py-10 text-center text-white">
+                <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-white/30 bg-white/15 shadow-inner">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/40 bg-white/20 rotate-6">
+                    <Sparkles size={44} />
+                  </div>
+                </div>
+                <p className="mt-7 text-xs font-bold tracking-[0.3em] text-white/70">
+                  YOUR NEXT DESTINY
+                </p>
+                <h3 className="mt-2 text-2xl font-black">運命の一枚を引こう</h3>
+                <p className="mt-3 text-sm text-white/80">{message}</p>
+                <button
+                  onClick={draw}
+                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-xl transition active:scale-95"
+                >
+                  <Zap size={21} />
+                  ガチャを引く
+                  <span className="text-sm font-bold">100 COIN</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-6 grid grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
+            <Coins className="mx-auto text-amber-500" size={22} />
+            <p className="mt-2 text-xl font-black">{coins.toLocaleString()}</p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">所持コイン</p>
+          </div>
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
+            <BookOpen className="mx-auto text-indigo-500" size={22} />
+            <p className="mt-2 text-xl font-black">{history.length}</p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">発見した名字</p>
+          </div>
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
+            <Heart className="mx-auto text-rose-500" size={22} />
+            <p className="mt-2 text-xl font-black">{favorites.length}</p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">お気に入り</p>
+          </div>
+        </section>
+
+        <section className="mt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-black tracking-widest text-indigo-500">
+                COLLECTION
+              </p>
+              <h3 className="text-xl font-black">最近の発見</h3>
+            </div>
+            <Trophy className="text-amber-500" size={22} />
+          </div>
+
+          {history.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-7 text-center">
+              <BookOpen className="mx-auto text-slate-300" size={30} />
+              <p className="mt-3 text-sm font-bold text-slate-500">
+                まだ名字を発見していません
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                ガチャを引いて最初の一枚を手に入れよう！
               </p>
             </div>
-            <button
-              onClick={draw}
-              disabled={coins < 100}
-              className="w-full rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-lg active:scale-95 transition disabled:opacity-50"
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                <Sparkles size={20} /> ガチャを引く（100コイン）
-              </span>
-            </button>
-            <p className="text-xs text-white/70 mt-3">所持コイン：{coins.toLocaleString()}</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 mt-6">
-          {[
-            { icon: Heart, label: "お気に入り" },
-            { icon: BookOpen, label: "図鑑" },
-            { icon: Trophy, label: "ミッション" },
-          ].map(({ icon: Icon, label }) => (
-            <div key={label} className="bg-white rounded-2xl p-4 text-center shadow-sm border border-slate-100">
-              <Icon className="mx-auto text-indigo-500 mb-2" size={23} />
-              <p className="text-xs font-bold">{label}</p>
-              <ChevronRight className="mx-auto mt-2 text-slate-300" size={15} />
+          ) : (
+            <div className="space-y-2">
+              {history.slice(0, 5).map((item, index) => (
+                <div key={`${item.name}-${index}`} className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${rarityStyle[item.rarity].color} text-lg font-black text-white`}>
+                      {item.rarity}
+                    </div>
+                    <div>
+                      <p className="font-black">{item.name}</p>
+                      <p className="text-xs text-slate-400">{item.reading}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="text-slate-300" size={19} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </section>
 
-        <div className="mt-6 rounded-2xl bg-white p-5 border border-slate-100">
-          <p className="font-bold">あなたのコレクション</p>
-          <p className="text-sm text-slate-500 mt-2">ガチャを引いて、全国の名字を集めよう。</p>
-          <p className="text-xs text-indigo-500 font-bold mt-3">ガチャ回数：{count}回</p>
-        </div>
+        <section className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+          <div className="flex items-center gap-2 text-indigo-600">
+            <Crown size={20} />
+            <p className="font-black">名字コレクターへの道</p>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-indigo-800/70">
+            さまざまな名字を集めて、あなただけのコレクションを完成させよう。
+          </p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-indigo-100">
+            <div className="h-full w-0 rounded-full bg-indigo-500" />
+          </div>
+          <p className="mt-2 text-right text-xs font-bold text-indigo-500">
+            COLLECTION START
+          </p>
+        </section>
 
-        <p className="text-center text-xs text-slate-400 mt-8">
+        <p className="mt-10 text-center text-[10px] font-bold tracking-[0.2em] text-slate-300">
           MYOJI GACHA · JAPANESE SURNAME COLLECTION
         </p>
-      </section>
+      </div>
     </main>
   );
 }
