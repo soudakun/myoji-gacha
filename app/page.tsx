@@ -88,24 +88,34 @@ export default function Home() {
   const [coins, setCoins] = useState(1000);
   const [count, setCount] = useState(0);
   const [card, setCard] = useState<Surname | null>(null);
+  const [isSummoning, setIsSummoning] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [history, setHistory] = useState<Surname[]>([]);
   const [message, setMessage] = useState("運命の名字に出会おう。");
 
-  const draw = () => {
-    if (coins < 100) {
-      setMessage("コインが足りません！");
-      return;
-    }
+const draw = () => {
+  if (coins < 100) {
+    setMessage("コインが足りません！");
+    return;
+  }
 
-    const result = surnames[Math.floor(Math.random() * surnames.length)];
+  if (isSummoning) return;
 
-    setCoins((value) => value - 100);
-    setCount((value) => value + 1);
+  const result = surnames[Math.floor(Math.random() * surnames.length)];
+
+  setCoins((value) => value - 100);
+  setCount((value) => value + 1);
+  setCard(null);
+  setIsSummoning(true);
+  setMessage("運命の名字を召喚中...");
+
+  window.setTimeout(() => {
     setCard(result);
     setHistory((value) => [result, ...value]);
     setMessage("新しい名字を発見しました！");
-  };
+    setIsSummoning(false);
+  }, 2400);
+};
 
   const toggleFavorite = () => {
     if (!card) return;
@@ -172,8 +182,29 @@ export default function Home() {
           </div>
 
           <div className="rounded-[2rem] border border-indigo-100 bg-white p-4 shadow-xl shadow-indigo-100/50">
-            {card && style ? (
-              <div className="animate-[fadeIn_0.5s_ease-out]">
+            {isSummoning ? (
+  <div className="relative flex min-h-[390px] flex-col items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-5 py-10 text-center text-white">
+    <div className="absolute inset-0 summon-rays" />
+    <div className="absolute h-64 w-64 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
+    <div className="relative flex h-40 w-28 items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-indigo-400 via-purple-600 to-fuchsia-600 shadow-[0_0_45px_rgba(216,180,254,0.8)] summon-card">
+      <div className="absolute inset-2 rounded-xl border border-white/50" />
+      <Sparkles size={54} className="text-amber-100 animate-pulse" />
+    </div>
+    <p className="relative mt-9 text-xs font-black tracking-[0.4em] text-amber-200">
+      DESTINY SUMMON
+    </p>
+    <h3 className="relative mt-3 text-2xl font-black">
+      運命の一枚が現れる…
+    </h3>
+    <p className="relative mt-3 text-sm text-white/70">
+      どんな名字と出会えるのか。
+    </p>
+    <div className="relative mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-white/20">
+      <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-200 to-fuchsia-300 summon-progress" />
+    </div>
+  </div>
+) : card && style ? (
+              <div className="card-reveal">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs font-black tracking-widest text-indigo-500">
                     NEW DISCOVERY
@@ -183,7 +214,15 @@ export default function Home() {
                   </span>
                 </div>
 
-                <div className={`relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-lg`}>
+                <div className={`relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
+  card.rarity === "LR"
+    ? "shadow-amber-300/80"
+    : card.rarity === "UR"
+    ? "shadow-rose-300/70"
+    : card.rarity === "SSR"
+    ? "shadow-amber-200/70"
+    : ""
+}`}>
                   <div className="relative overflow-hidden rounded-[1.3rem] border border-white/40 px-5 py-8 text-center text-white">
                     <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[20px] border-white/10" />
                     <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
@@ -255,7 +294,8 @@ export default function Home() {
                 <h3 className="mt-2 text-2xl font-black">運命の一枚を引こう</h3>
                 <p className="mt-3 text-sm text-white/80">{message}</p>
                 <button
-                  onClick={draw}
+  onClick={draw}
+  disabled={isSummoning}
                   className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-xl transition active:scale-95"
                 >
                   <Zap size={21} />
