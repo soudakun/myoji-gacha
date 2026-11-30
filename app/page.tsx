@@ -13,6 +13,7 @@ import {
   Crown,
   ChevronRight,
   RotateCcw,
+  Settings,
 } from "lucide-react";
 
 type Surname = {
@@ -121,6 +122,7 @@ export default function Home() {
   const [message, setMessage] = useState("運命の名字に出会おう。");
   const [soundEnabled, setSoundEnabled] = useState(true);
 const [soundVolume, setSoundVolume] = useState(70);
+  const [activeTab, setActiveTab] = useState("ガチャ");
   // ガチャサウンド用の音声エンジン
 const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -296,7 +298,7 @@ return (
     </header>
 
     {/* メイン画面 */}
-    <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col px-4 py-2">
+    <div className={`${activeTab === "ガチャ" ? "flex" : "hidden"} mx-auto w-full max-w-xl min-h-0 flex-1 flex-col px-4 py-2`}>
       {/* タイトル */}
       <section className="shrink-0 py-2 text-center">
         <div className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-600">
@@ -489,6 +491,252 @@ return (
         MYOJI GACHA · JAPANESE SURNAME COLLECTION
       </p>
     </div>
+
+    
+    </div>
+
+    {/* 各タブの画面 */}
+    {activeTab !== "ガチャ" && (
+      <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+
+        {/* 図鑑 */}
+        {activeTab === "図鑑" && (
+          <section>
+            <p className="text-xs font-black tracking-widest text-indigo-500">MYOJI LIBRARY</p>
+            <h2 className="mt-1 text-2xl font-black">名字図鑑</h2>
+            <p className="mt-1 text-sm text-slate-500">出会った名字をコレクションしよう。</p>
+
+            <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-bold">図鑑の収集状況</span>
+                <span className="font-black text-indigo-600">
+                  {new Set(history.map((item) => item.name)).size} / {surnames.length}
+                </span>
+              </div>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
+                  style={{
+                    width: `${(new Set(history.map((item) => item.name)).size / surnames.length) * 100}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-2 text-right text-xs font-bold text-slate-400">
+                {Math.floor((new Set(history.map((item) => item.name)).size / surnames.length) * 100)}% COMPLETE
+              </p>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {surnames.map((surname) => {
+                const obtained = history.some((item) => item.name === surname.name);
+                const rarity = rarityStyle[surname.rarity];
+
+                return (
+                  <div key={surname.name} className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${obtained ? rarity.border : "border-slate-100"}`}>
+                    <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${obtained ? `bg-gradient-to-br ${rarity.color} text-white` : "bg-slate-100 text-slate-300"}`}>
+                      {obtained ? (
+                        <span className="text-xl font-black">{surname.name}</span>
+                      ) : (
+                        <span className="text-xl font-black">?</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black">{obtained ? surname.name : "？？？？"}</p>
+                      <p className="text-xs text-slate-500">{obtained ? surname.reading : "未発見"}</p>
+                      <p className="mt-1 text-[10px] font-bold text-indigo-500">{surname.rarity}</p>
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-[10px] font-black ${obtained ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>
+                      {obtained ? "発見済み" : "未発見"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ミッション */}
+        {activeTab === "ミッション" && (
+          <section>
+            <p className="text-xs font-black tracking-widest text-indigo-500">CHALLENGE</p>
+            <h2 className="mt-1 text-2xl font-black">ミッション</h2>
+            <p className="mt-1 text-sm text-slate-500">ミッションに挑戦して報酬を目指そう。</p>
+
+            {[
+              { title: "デイリーミッション", subtitle: "毎日のチャレンジ", target: 1, reward: 50 },
+              { title: "ウィークリーミッション", subtitle: "1週間のチャレンジ", target: 10, reward: 200 },
+              { title: "マンスリーミッション", subtitle: "1か月のチャレンジ", target: 50, reward: 1000 },
+            ].map((mission) => (
+              <div key={mission.title} className="mt-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-black">{mission.title}</h3>
+                    <p className="mt-1 text-xs text-slate-400">{mission.subtitle}</p>
+                  </div>
+                  <div className="rounded-xl bg-amber-50 px-3 py-2 text-center text-amber-600">
+                    <Coins size={18} className="mx-auto" />
+                    <p className="text-xs font-black">{mission.reward}</p>
+                  </div>
+                </div>
+                <p className="mt-4 text-xs font-bold text-slate-500">
+                  ガチャを引く：{Math.min(count, mission.target)} / {mission.target}回
+                </p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
+                    style={{ width: `${Math.min((count / mission.target) * 100, 100)}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-right text-[10px] font-bold text-slate-400">
+                  {count >= mission.target ? "目標達成！" : "チャレンジ中"}
+                </p>
+              </div>
+            ))}
+
+            <p className="mt-4 text-[10px] leading-5 text-slate-400">
+              ※現在は累計ガチャ回数を使った表示です。日付ごとの進捗リセットや報酬受け取り機能は今後実装します。
+            </p>
+          </section>
+        )}
+
+        {/* お気に入り */}
+        {activeTab === "お気に入り" && (
+          <section>
+            <p className="text-xs font-black tracking-widest text-rose-500">YOUR FAVORITES</p>
+            <h2 className="mt-1 text-2xl font-black">お気に入り</h2>
+            <p className="mt-1 text-sm text-slate-500">お気に入りに登録した名字。</p>
+
+            {favorites.length === 0 ? (
+              <div className="mt-6 rounded-2xl bg-white p-8 text-center shadow-sm">
+                <Heart size={40} className="mx-auto text-rose-200" />
+                <p className="mt-3 font-black">まだ登録されていません</p>
+                <p className="mt-1 text-xs text-slate-400">ガチャで出会った名字をお気に入りに登録しよう。</p>
+                <button
+                  onClick={() => setActiveTab("ガチャ")}
+                  className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white"
+                >
+                  ガチャへ戻る
+                </button>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2">
+                {favorites.map((name) => {
+                  const surname = surnames.find((item) => item.name === name);
+                  if (!surname) return null;
+                  const rarity = rarityStyle[surname.rarity];
+
+                  return (
+                    <div key={name} className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${rarity.border}`}>
+                      <div className={`flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br ${rarity.color} text-xl font-black text-white`}>
+                        {surname.name}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-black">{surname.name}</p>
+                        <p className="text-xs text-slate-500">{surname.reading}</p>
+                        <p className="text-[10px] font-bold text-indigo-500">{surname.rarity}</p>
+                      </div>
+                      <button
+                        onClick={() => setFavorites((value) => value.filter((item) => item !== name))}
+                        className="rounded-full bg-rose-50 p-3 text-rose-500"
+                        aria-label={`${name}をお気に入りから削除`}
+                      >
+                        <Heart size={18} fill="currentColor" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 設定 */}
+        {activeTab === "設定" && (
+          <section>
+            <p className="text-xs font-black tracking-widest text-indigo-500">SETTINGS</p>
+            <h2 className="mt-1 text-2xl font-black">設定</h2>
+            <p className="mt-1 text-sm text-slate-500">アプリの動作をカスタマイズ。</p>
+
+            <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm">
+              <h3 className="font-black">サウンド設定</h3>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-600">サウンド</span>
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((value) => !value)}
+                  className={`rounded-full px-4 py-2 text-xs font-black ${soundEnabled ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500"}`}
+                >
+                  {soundEnabled ? "ON" : "OFF"}
+                </button>
+              </div>
+              <div className="mt-5">
+                <div className="flex justify-between text-sm font-bold text-slate-600">
+                  <span>音量</span>
+                  <span>{soundVolume}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={soundVolume}
+                  onChange={(event) => setSoundVolume(Number(event.target.value))}
+                  disabled={!soundEnabled}
+                  className="mt-3 w-full accent-indigo-600"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+              <h3 className="font-black">プレイデータ</h3>
+              <div className="mt-3 flex justify-between border-b border-slate-100 py-3 text-sm">
+                <span className="text-slate-500">累計ガチャ回数</span>
+                <strong>{count}回</strong>
+              </div>
+              <div className="flex justify-between border-b border-slate-100 py-3 text-sm">
+                <span className="text-slate-500">発見した名字</span>
+                <strong>{new Set(history.map((item) => item.name)).size}種類</strong>
+              </div>
+              <div className="flex justify-between py-3 text-sm">
+                <span className="text-slate-500">お気に入り</span>
+                <strong>{favorites.length}種類</strong>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    )}
+
+    {/* 下部タブメニュー */}
+    <nav className="z-20 grid w-full shrink-0 grid-cols-5 border-t border-slate-200 bg-white px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2">
+      {[
+        { name: "ガチャ", icon: Sparkles },
+        { name: "図鑑", icon: BookOpen },
+        { name: "ミッション", icon: Trophy },
+        { name: "お気に入り", icon: Heart },
+        { name: "設定", icon: Settings },
+      ].map((tab) => {
+        const Icon = tab.icon;
+        const selected = activeTab === tab.name;
+
+        return (
+          <button
+            key={tab.name}
+            type="button"
+            onClick={() => setActiveTab(tab.name)}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-bold transition ${
+              selected ? "bg-indigo-50 text-indigo-600" : "text-slate-400"
+            }`}
+          >
+            <Icon size={20} strokeWidth={selected ? 2.7 : 2} />
+            <span>{tab.name}</span>
+          </button>
+        );
+      })}
+    </nav>
+
+    {/* LR限定演出 */}
+
 
     {/* LR限定演出 */}
     {card?.rarity === "LR" && (
