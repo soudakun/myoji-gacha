@@ -75,13 +75,40 @@ const surnames: Surname[] = [
   },
 ];
 
-const rarityStyle: Record<string, { color: string; border: string; label: string }> = {
-  N: { color: "from-slate-400 to-slate-600", border: "border-slate-300", label: "NORMAL" },
-  R: { color: "from-sky-400 to-blue-600", border: "border-sky-300", label: "RARE" },
-  SR: { color: "from-violet-400 to-purple-700", border: "border-violet-300", label: "SUPER RARE" },
-  SSR: { color: "from-amber-300 to-orange-600", border: "border-amber-300", label: "SUPER SUPER RARE" },
-  UR: { color: "from-rose-400 to-pink-700", border: "border-rose-300", label: "ULTRA RARE" },
-  LR: { color: "from-yellow-300 via-amber-400 to-yellow-600", border: "border-yellow-300", label: "LEGEND RARE" },
+const rarityStyle: Record<
+  string,
+  { color: string; border: string; label: string }
+> = {
+  N: {
+    color: "from-slate-400 to-slate-600",
+    border: "border-slate-300",
+    label: "NORMAL",
+  },
+  R: {
+    color: "from-sky-400 to-blue-600",
+    border: "border-sky-300",
+    label: "RARE",
+  },
+  SR: {
+    color: "from-violet-400 to-purple-700",
+    border: "border-violet-300",
+    label: "SUPER RARE",
+  },
+  SSR: {
+    color: "from-amber-300 to-orange-600",
+    border: "border-amber-300",
+    label: "SUPER SUPER RARE",
+  },
+  UR: {
+    color: "from-rose-400 to-pink-700",
+    border: "border-rose-300",
+    label: "ULTRA RARE",
+  },
+  LR: {
+    color: "from-yellow-300 via-amber-400 to-yellow-600",
+    border: "border-yellow-300",
+    label: "LEGEND RARE",
+  },
 };
 
 export default function Home() {
@@ -93,29 +120,30 @@ export default function Home() {
   const [history, setHistory] = useState<Surname[]>([]);
   const [message, setMessage] = useState("運命の名字に出会おう。");
 
-const draw = () => {
-  if (coins < 100) {
-    setMessage("コインが足りません！");
-    return;
-  }
+  const draw = () => {
+    if (coins < 100) {
+      setMessage("コインが足りません！");
+      return;
+    }
 
-  if (isSummoning) return;
+    if (isSummoning) return;
 
-  const result = surnames[Math.floor(Math.random() * surnames.length)];
+    const result =
+      surnames[Math.floor(Math.random() * surnames.length)];
 
-  setCoins((value) => value - 100);
-  setCount((value) => value + 1);
-  setCard(null);
-  setIsSummoning(true);
-  setMessage("運命の名字を召喚中...");
+    setCoins((value) => value - 100);
+    setCount((value) => value + 1);
+    setCard(null);
+    setIsSummoning(true);
+    setMessage("運命の名字を召喚中...");
 
-  window.setTimeout(() => {
-    setCard(result);
-    setHistory((value) => [result, ...value]);
-    setMessage("新しい名字を発見しました！");
-    setIsSummoning(false);
-  }, 2400);
-};
+    window.setTimeout(() => {
+      setCard(result);
+      setHistory((value) => [result, ...value]);
+      setMessage("新しい名字を発見しました！");
+      setIsSummoning(false);
+    }, 2400);
+  };
 
   const toggleFavorite = () => {
     if (!card) return;
@@ -137,13 +165,36 @@ const draw = () => {
 
   return (
     <main className="min-h-screen bg-[#f7f8fd] text-slate-800 pb-12">
+
+      {/* LR限定・画面全体のレジェンド演出 */}
+      {card?.rarity === "LR" && (
+        <div className="legendary-overlay">
+          <div className="legendary-flash" />
+          <div className="legendary-particles" />
+          <div className="legendary-content">
+            <div className="legendary-crown">♛</div>
+            <p className="legendary-subtitle">
+              THE ULTIMATE DISCOVERY
+            </p>
+            <h2 className="legendary-title">LEGENDARY</h2>
+            <p className="legendary-rank">RARE</p>
+            <div className="legendary-line" />
+            <p className="legendary-message">
+              伝説の名字、降臨。
+            </p>
+          </div>
+        </div>
+      )}
+
       <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-4">
           <div>
             <p className="text-[9px] font-black tracking-[0.25em] text-indigo-500">
               JAPANESE SURNAME COLLECTION
             </p>
-            <h1 className="text-2xl font-black tracking-tight">名字ガチャ</h1>
+            <h1 className="text-2xl font-black tracking-tight">
+              名字ガチャ
+            </h1>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-4 py-2 font-black text-amber-600">
             <Coins size={18} />
@@ -159,7 +210,8 @@ const draw = () => {
             日本全国の名字をコレクション
           </div>
           <h2 className="text-3xl font-black leading-tight tracking-tight">
-            まだ知らない名字と、<br />
+            まだ知らない名字と、
+            <br />
             運命の出会いを。
           </h2>
           <p className="mt-3 text-sm text-slate-500">
@@ -183,27 +235,27 @@ const draw = () => {
 
           <div className="rounded-[2rem] border border-indigo-100 bg-white p-4 shadow-xl shadow-indigo-100/50">
             {isSummoning ? (
-  <div className="relative flex min-h-[390px] flex-col items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-5 py-10 text-center text-white">
-    <div className="absolute inset-0 summon-rays" />
-    <div className="absolute h-64 w-64 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
-    <div className="relative flex h-40 w-28 items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-indigo-400 via-purple-600 to-fuchsia-600 shadow-[0_0_45px_rgba(216,180,254,0.8)] summon-card">
-      <div className="absolute inset-2 rounded-xl border border-white/50" />
-      <Sparkles size={54} className="text-amber-100 animate-pulse" />
-    </div>
-    <p className="relative mt-9 text-xs font-black tracking-[0.4em] text-amber-200">
-      DESTINY SUMMON
-    </p>
-    <h3 className="relative mt-3 text-2xl font-black">
-      運命の一枚が現れる…
-    </h3>
-    <p className="relative mt-3 text-sm text-white/70">
-      どんな名字と出会えるのか。
-    </p>
-    <div className="relative mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-white/20">
-      <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-200 to-fuchsia-300 summon-progress" />
-    </div>
-  </div>
-) : card && style ? (
+              <div className="relative flex min-h-[390px] flex-col items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-5 py-10 text-center text-white">
+                <div className="absolute inset-0 summon-rays" />
+                <div className="absolute h-64 w-64 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
+                <div className="relative flex h-40 w-28 items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-indigo-400 via-purple-600 to-fuchsia-600 shadow-[0_0_45px_rgba(216,180,254,0.8)] summon-card">
+                  <div className="absolute inset-2 rounded-xl border border-white/50" />
+                  <Sparkles size={54} className="text-amber-100 animate-pulse" />
+                </div>
+                <p className="relative mt-9 text-xs font-black tracking-[0.4em] text-amber-200">
+                  DESTINY SUMMON
+                </p>
+                <h3 className="relative mt-3 text-2xl font-black">
+                  運命の一枚が現れる…
+                </h3>
+                <p className="relative mt-3 text-sm text-white/70">
+                  どんな名字と出会えるのか。
+                </p>
+                <div className="relative mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-200 to-fuchsia-300 summon-progress" />
+                </div>
+              </div>
+            ) : card && style ? (
               <div className="card-reveal">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs font-black tracking-widest text-indigo-500">
@@ -214,28 +266,17 @@ const draw = () => {
                   </span>
                 </div>
 
-                <div {card.rarity === "LR" && (
-  <div className="legendary-overlay">
-    <div className="legendary-flash" />
-    <div className="legendary-particles" />
-    <div className="legendary-content">
-      <div className="legendary-crown">♛</div>
-      <p className="legendary-subtitle">THE ULTIMATE DISCOVERY</p>
-      <h2 className="legendary-title">LEGENDARY</h2>
-      <p className="legendary-rank">RARE</p>
-      <div className="legendary-line" />
-      <p className="legendary-message">伝説の名字、降臨。</p>
-    </div>
-  </div>
-)} className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
-  card.rarity === "LR"
-    ? "shadow-amber-300/90"
-    : card.rarity === "UR"
-    ? "shadow-rose-300/80"
-    : card.rarity === "SSR"
-    ? "shadow-amber-200/80"
-    : ""
-}`}>
+                <div
+                  className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
+                    card.rarity === "LR"
+                      ? "shadow-amber-300/90"
+                      : card.rarity === "UR"
+                        ? "shadow-rose-300/80"
+                        : card.rarity === "SSR"
+                          ? "shadow-amber-200/80"
+                          : ""
+                  }`}
+                >
                   <div className="relative overflow-hidden rounded-[1.3rem] border border-white/40 px-5 py-8 text-center text-white">
                     <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[20px] border-white/10" />
                     <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
@@ -256,8 +297,12 @@ const draw = () => {
                       </div>
 
                       <div className="mx-auto max-w-xs rounded-2xl border border-white/30 bg-white/15 p-4 backdrop-blur-sm">
-                        <p className="text-xs font-bold text-white/70">推定人口</p>
-                        <p className="mt-1 text-2xl font-black">{card.population}</p>
+                        <p className="text-xs font-bold text-white/70">
+                          推定人口
+                        </p>
+                        <p className="mt-1 text-2xl font-black">
+                          {card.population}
+                        </p>
                       </div>
 
                       <div className="mt-5 text-xs font-bold leading-6 text-white/90">
@@ -282,7 +327,10 @@ const draw = () => {
                         : "border-slate-200 bg-white text-slate-600"
                     }`}
                   >
-                    <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
+                    <Heart
+                      size={18}
+                      fill={isFavorite ? "currentColor" : "none"}
+                    />
                     {isFavorite ? "お気に入り済み" : "お気に入り"}
                   </button>
                   <button
@@ -297,19 +345,23 @@ const draw = () => {
             ) : (
               <div className="rounded-[1.5rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-5 py-10 text-center text-white">
                 <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-white/30 bg-white/15 shadow-inner">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/40 bg-white/20 rotate-6">
+                  <div className="flex h-20 w-20 rotate-6 items-center justify-center rounded-2xl border border-white/40 bg-white/20">
                     <Sparkles size={44} />
                   </div>
                 </div>
                 <p className="mt-7 text-xs font-bold tracking-[0.3em] text-white/70">
                   YOUR NEXT DESTINY
                 </p>
-                <h3 className="mt-2 text-2xl font-black">運命の一枚を引こう</h3>
-                <p className="mt-3 text-sm text-white/80">{message}</p>
+                <h3 className="mt-2 text-2xl font-black">
+                  運命の一枚を引こう
+                </h3>
+                <p className="mt-3 text-sm text-white/80">
+                  {message}
+                </p>
                 <button
-  onClick={draw}
-  disabled={isSummoning}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-xl transition active:scale-95"
+                  onClick={draw}
+                  disabled={isSummoning}
+                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
                 >
                   <Zap size={21} />
                   ガチャを引く
@@ -323,18 +375,26 @@ const draw = () => {
         <section className="mt-6 grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
             <Coins className="mx-auto text-amber-500" size={22} />
-            <p className="mt-2 text-xl font-black">{coins.toLocaleString()}</p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">所持コイン</p>
+            <p className="mt-2 text-xl font-black">
+              {coins.toLocaleString()}
+            </p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">
+              所持コイン
+            </p>
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
             <BookOpen className="mx-auto text-indigo-500" size={22} />
             <p className="mt-2 text-xl font-black">{history.length}</p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">発見した名字</p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">
+              発見した名字
+            </p>
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
             <Heart className="mx-auto text-rose-500" size={22} />
             <p className="mt-2 text-xl font-black">{favorites.length}</p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">お気に入り</p>
+            <p className="mt-1 text-[10px] font-bold text-slate-400">
+              お気に入り
+            </p>
           </div>
         </section>
 
@@ -362,14 +422,21 @@ const draw = () => {
           ) : (
             <div className="space-y-2">
               {history.slice(0, 5).map((item, index) => (
-                <div key={`${item.name}-${index}`} className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <div
+                  key={`${item.name}-${index}`}
+                  className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
+                >
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${rarityStyle[item.rarity].color} text-lg font-black text-white`}>
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${rarityStyle[item.rarity].color} text-lg font-black text-white`}
+                    >
                       {item.rarity}
                     </div>
                     <div>
                       <p className="font-black">{item.name}</p>
-                      <p className="text-xs text-slate-400">{item.reading}</p>
+                      <p className="text-xs text-slate-400">
+                        {item.reading}
+                      </p>
                     </div>
                   </div>
                   <ChevronRight className="text-slate-300" size={19} />
