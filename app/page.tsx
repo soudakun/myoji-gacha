@@ -358,7 +358,7 @@ return (
               </div>
 
               <div className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-2xl border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 text-white shadow-xl`}>
-                <div className="relative z-10 flex flex-col items-center justify-center px-3 py-2 text-center">
+                <div className="relative z-10 flex flex-col items-center justify-center px-2 py-1 text-center">
                   <span className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-white/20 px-3 py-1 text-[9px] font-black tracking-widest">
                     <Star size={11} />
                     {style.label}
@@ -366,7 +366,7 @@ return (
                   <p className="mt-3 text-xs font-bold tracking-widest text-white/80">
                     {card.reading}
                   </p>
-                  <h3 className="mt-1 text-5xl font-black tracking-widest drop-shadow-lg">
+                  <h3 className="mt-1 text-4xl font-black tracking-widest drop-shadow-lg">
                     {card.name}
                   </h3>
                   <div className="mt-3 rounded-xl border border-white/30 bg-white/15 px-5 py-2">
@@ -377,9 +377,9 @@ return (
                       {card.population}
                     </p>
                   </div>
-                  <p className="mt-3 max-w-xs text-[10px] font-bold leading-5 text-white/90">
-                    {card.description}
-                  </p>
+                  <p className="mt-2 max-w-xs px-2 text-[9px] font-bold leading-4 text-white/90 break-words">
+  {card.description}
+</p>
                   <p className="mt-3 text-[9px] font-black tracking-widest text-white/70">
                     MYOJI COLLECTION
                   </p>
