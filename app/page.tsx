@@ -492,9 +492,6 @@ return (
       </p>
     </div>
 
-    
-    </div>
-
     {/* 各タブの画面 */}
     {activeTab !== "ガチャ" && (
       <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
