@@ -276,348 +276,234 @@ start + 0.025
   const isFavorite = card ? favorites.includes(card.name) : false;
   const style = card ? rarityStyle[card.rarity] : null;
 
-  return (
-    <main className="min-h-screen bg-[#f7f8fd] text-slate-800 pb-12">
-      <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-  <div className="flex items-center justify-between">
-    <span className="font-bold text-gray-800">
-      サウンド設定
-    </span>
-
-    <button
-      type="button"
-      onClick={() => setSoundEnabled((value) => !value)}
-      className={`rounded-full px-4 py-2 text-sm font-bold ${
-        soundEnabled
-          ? "bg-blue-100 text-blue-700"
-          : "bg-gray-100 text-gray-500"
-      }`}
-    >
-      {soundEnabled ? "ON" : "OFF"}
-    </button>
-  </div>
-
-  <div className="mt-4">
-    <div className="mb-2 flex justify-between text-sm text-gray-600">
-      <span>音量</span>
-      <span>{soundVolume}%</span>
-    </div>
-
-    <input
-      type="range"
-      min="0"
-      max="100"
-      step="5"
-      value={soundVolume}
-      onChange={(event) =>
-        setSoundVolume(Number(event.target.value))
-      }
-      disabled={!soundEnabled}
-      className="w-full accent-blue-600"
-    />
-  </div>
-</div>
-
-      {/* LR限定・画面全体のレジェンド演出 */}
-      {card?.rarity === "LR" && (
-        <div className="legendary-overlay">
-          <div className="legendary-flash" />
-          <div className="legendary-particles" />
-          <div className="legendary-content">
-            <div className="legendary-crown">♛</div>
-            <p className="legendary-subtitle">
-              THE ULTIMATE DISCOVERY
-            </p>
-            <h2 className="legendary-title">LEGENDARY</h2>
-            <p className="legendary-rank">RARE</p>
-            <div className="legendary-line" />
-            <p className="legendary-message">
-              伝説の名字、降臨。
-            </p>
-          </div>
-        </div>
-      )}
-
-      <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-4">
-          <div>
-            <p className="text-[9px] font-black tracking-[0.25em] text-indigo-500">
-              JAPANESE SURNAME COLLECTION
-            </p>
-            <h1 className="text-2xl font-black tracking-tight">
-              名字ガチャ
-            </h1>
-          </div>
-          <div className="flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-4 py-2 font-black text-amber-600">
-            <Coins size={18} />
-            {coins.toLocaleString()}
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-xl px-5">
-        <section className="pt-8 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-600">
-            <Sparkles size={14} />
-            日本全国の名字をコレクション
-          </div>
-          <h2 className="text-3xl font-black leading-tight tracking-tight">
-            まだ知らない名字と、
-            <br />
-            運命の出会いを。
-          </h2>
-          <p className="mt-3 text-sm text-slate-500">
-            一枚ずつ集める、あなただけの名字図鑑。
+  
+return (
+  <main className="h-[100svh] w-full overflow-hidden bg-[#f7f8fd] text-slate-800 flex flex-col">
+    {/* ヘッダー */}
+    <header className="shrink-0 border-b border-slate-100 bg-white">
+      <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-2">
+        <div>
+          <p className="text-[8px] font-black tracking-[0.2em] text-indigo-500">
+            JAPANESE SURNAME COLLECTION
           </p>
-        </section>
+          <h1 className="text-xl font-black">名字ガチャ</h1>
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-3 py-2 font-black text-amber-600">
+          <Coins size={17} />
+          {coins.toLocaleString()}
+        </div>
+      </div>
+    </header>
 
-        <section className="mt-8">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-black tracking-widest text-indigo-500">
-                SURNAME SUMMON
-              </p>
-              <h3 className="text-xl font-black">名字召喚</h3>
-            </div>
-            <div className="rounded-full bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow-sm">
-              <Sparkles size={13} className="mr-1 inline" />
-              1回 100 COIN
-            </div>
+    {/* メイン画面 */}
+    <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col px-4 py-2">
+      {/* タイトル */}
+      <section className="shrink-0 py-2 text-center">
+        <div className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-600">
+          <Sparkles size={12} />
+          日本全国の名字をコレクション
+        </div>
+        <h2 className="mt-1 text-xl font-black leading-tight">
+          運命の名字と出会おう。
+        </h2>
+      </section>
+
+      {/* ガチャエリア */}
+      <section className="flex min-h-0 flex-1 flex-col">
+        <div className="mb-2 flex shrink-0 items-center justify-between">
+          <div>
+            <p className="text-[9px] font-black tracking-widest text-indigo-500">
+              SURNAME SUMMON
+            </p>
+            <h3 className="text-lg font-black">名字召喚</h3>
           </div>
+          <span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-slate-500 shadow-sm">
+            1回 100 COIN
+          </span>
+        </div>
 
-          <div className="rounded-[2rem] border border-indigo-100 bg-white p-4 shadow-xl shadow-indigo-100/50">
-            {isSummoning ? (
-              <div className="relative flex min-h-[390px] flex-col items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-5 py-10 text-center text-white">
-                <div className="absolute inset-0 summon-rays" />
-                <div className="absolute h-64 w-64 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
-                <div className="relative flex h-40 w-28 items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-indigo-400 via-purple-600 to-fuchsia-600 shadow-[0_0_45px_rgba(216,180,254,0.8)] summon-card">
-                  <div className="absolute inset-2 rounded-xl border border-white/50" />
-                  <Sparkles size={54} className="text-amber-100 animate-pulse" />
-                </div>
-                <p className="relative mt-9 text-xs font-black tracking-[0.4em] text-amber-200">
-                  DESTINY SUMMON
-                </p>
-                <h3 className="relative mt-3 text-2xl font-black">
-                  運命の一枚が現れる…
-                </h3>
-                <p className="relative mt-3 text-sm text-white/70">
-                  どんな名字と出会えるのか。
-                </p>
-                <div className="relative mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-white/20">
-                  <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-200 to-fuchsia-300 summon-progress" />
+        <div className="flex min-h-0 flex-1 flex-col rounded-[1.6rem] border border-indigo-100 bg-white p-3 shadow-lg shadow-indigo-100/40">
+          {isSummoning ? (
+            <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-3 text-center text-white">
+              <div className="absolute inset-0 summon-rays" />
+              <div className="absolute h-40 w-40 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
+              <div className="relative flex h-32 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-indigo-400 via-purple-600 to-fuchsia-600 shadow-[0_0_35px_rgba(216,180,254,0.8)] summon-card">
+                <div className="absolute inset-2 rounded-xl border border-white/50" />
+                <Sparkles size={42} className="text-amber-100 animate-pulse" />
+              </div>
+              <p className="relative mt-5 text-[10px] font-black tracking-[0.3em] text-amber-200">
+                DESTINY SUMMON
+              </p>
+              <h3 className="relative mt-2 text-xl font-black">
+                運命の一枚が現れる…
+              </h3>
+              <p className="relative mt-2 text-xs text-white/70">
+                どんな名字と出会えるのか。
+              </p>
+              <div className="relative mt-5 h-1.5 w-40 overflow-hidden rounded-full bg-white/20">
+                <div className="summon-progress h-full w-full rounded-full bg-gradient-to-r from-amber-200 to-fuchsia-300" />
+              </div>
+            </div>
+          ) : card && style ? (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="mb-2 flex shrink-0 items-center justify-between">
+                <span className="text-[10px] font-black tracking-widest text-indigo-500">
+                  NEW DISCOVERY
+                </span>
+                <span className="rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-600">
+                  CARD No. {count.toString().padStart(4, "0")}
+                </span>
+              </div>
+
+              <div className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-2xl border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 text-white shadow-xl`}>
+                <div className="relative z-10 flex flex-col items-center justify-center px-3 py-2 text-center">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-white/20 px-3 py-1 text-[9px] font-black tracking-widest">
+                    <Star size={11} />
+                    {style.label}
+                  </span>
+                  <p className="mt-3 text-xs font-bold tracking-widest text-white/80">
+                    {card.reading}
+                  </p>
+                  <h3 className="mt-1 text-5xl font-black tracking-widest drop-shadow-lg">
+                    {card.name}
+                  </h3>
+                  <div className="mt-3 rounded-xl border border-white/30 bg-white/15 px-5 py-2">
+                    <p className="text-[9px] font-bold text-white/70">
+                      推定人口
+                    </p>
+                    <p className="text-xl font-black">
+                      {card.population}
+                    </p>
+                  </div>
+                  <p className="mt-3 max-w-xs text-[10px] font-bold leading-5 text-white/90">
+                    {card.description}
+                  </p>
+                  <p className="mt-3 text-[9px] font-black tracking-widest text-white/70">
+                    MYOJI COLLECTION
+                  </p>
                 </div>
               </div>
-            ) : card && style ? (
-              <div className="card-reveal">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-black tracking-widest text-indigo-500">
-                    NEW DISCOVERY
-                  </span>
-                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-600">
-                    CARD No. {count.toString().padStart(4, "0")}
-                  </span>
-                </div>
 
-                <div
-                  className={`rarity-effect rarity-${card.rarity.toLowerCase()} relative overflow-hidden rounded-[1.6rem] border-4 ${style.border} bg-gradient-to-br ${style.color} p-1 shadow-2xl ${
-                    card.rarity === "LR"
-                      ? "shadow-amber-300/90"
-                      : card.rarity === "UR"
-                        ? "shadow-rose-300/80"
-                        : card.rarity === "SSR"
-                          ? "shadow-amber-200/80"
-                          : ""
+              <div className="mt-2 grid shrink-0 grid-cols-2 gap-2">
+                <button
+                  onClick={toggleFavorite}
+                  className={`flex items-center justify-center gap-1 rounded-xl border py-2.5 text-xs font-bold ${
+                    isFavorite
+                      ? "border-rose-200 bg-rose-50 text-rose-500"
+                      : "border-slate-200 bg-white text-slate-600"
                   }`}
                 >
-                  <div className="relative overflow-hidden rounded-[1.3rem] border border-white/40 px-5 py-8 text-center text-white">
-                    <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[20px] border-white/10" />
-                    <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-
-                    <div className="relative">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/20 px-4 py-2 text-[10px] font-black tracking-[0.2em]">
-                        <Star size={13} />
-                        {style.label}
-                      </div>
-
-                      <div className="my-7">
-                        <p className="text-sm font-bold tracking-[0.3em] text-white/80">
-                          {card.reading}
-                        </p>
-                        <h3 className="mt-2 text-6xl font-black tracking-[0.15em] drop-shadow-lg">
-                          {card.name}
-                        </h3>
-                      </div>
-
-                      <div className="mx-auto max-w-xs rounded-2xl border border-white/30 bg-white/15 p-4 backdrop-blur-sm">
-                        <p className="text-xs font-bold text-white/70">
-                          推定人口
-                        </p>
-                        <p className="mt-1 text-2xl font-black">
-                          {card.population}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 text-xs font-bold leading-6 text-white/90">
-                        {card.description}
-                      </div>
-
-                      <div className="mt-7 flex items-center justify-center gap-2 text-xs font-black tracking-[0.2em] text-white/70">
-                        <Sparkles size={14} />
-                        MYOJI COLLECTION
-                        <Sparkles size={14} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <button
-                    onClick={toggleFavorite}
-                    className={`flex items-center justify-center gap-2 rounded-2xl border py-3 font-bold transition ${
-                      isFavorite
-                        ? "border-rose-200 bg-rose-50 text-rose-500"
-                        : "border-slate-200 bg-white text-slate-600"
-                    }`}
-                  >
-                    <Heart
-                      size={18}
-                      fill={isFavorite ? "currentColor" : "none"}
-                    />
-                    {isFavorite ? "お気に入り済み" : "お気に入り"}
-                  </button>
-                  <button
-                    onClick={resetCard}
-                    className="flex items-center justify-center gap-2 rounded-2xl bg-indigo-50 py-3 font-bold text-indigo-600"
-                  >
-                    <RotateCcw size={17} />
-                    次のガチャへ
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-[1.5rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-5 py-10 text-center text-white">
-                <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-white/30 bg-white/15 shadow-inner">
-                  <div className="flex h-20 w-20 rotate-6 items-center justify-center rounded-2xl border border-white/40 bg-white/20">
-                    <Sparkles size={44} />
-                  </div>
-                </div>
-                <p className="mt-7 text-xs font-bold tracking-[0.3em] text-white/70">
-                  YOUR NEXT DESTINY
-                </p>
-                <h3 className="mt-2 text-2xl font-black">
-                  運命の一枚を引こう
-                </h3>
-                <p className="mt-3 text-sm text-white/80">
-                  {message}
-                </p>
+                  <Heart size={16} fill={isFavorite ? "currentColor" : "none"} />
+                  {isFavorite ? "お気に入り済み" : "お気に入り"}
+                </button>
                 <button
-                  onClick={draw}
-                  disabled={isSummoning}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
+                  onClick={resetCard}
+                  className="flex items-center justify-center gap-1 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-600"
                 >
-                  <Zap size={21} />
-                  ガチャを引く
-                  <span className="text-sm font-bold">100 COIN</span>
+                  <RotateCcw size={15} />
+                  次のガチャへ
                 </button>
               </div>
-            )}
-          </div>
-        </section>
-
-        <section className="mt-6 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
-            <Coins className="mx-auto text-amber-500" size={22} />
-            <p className="mt-2 text-xl font-black">
-              {coins.toLocaleString()}
-            </p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">
-              所持コイン
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
-            <BookOpen className="mx-auto text-indigo-500" size={22} />
-            <p className="mt-2 text-xl font-black">{history.length}</p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">
-              発見した名字
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
-            <Heart className="mx-auto text-rose-500" size={22} />
-            <p className="mt-2 text-xl font-black">{favorites.length}</p>
-            <p className="mt-1 text-[10px] font-bold text-slate-400">
-              お気に入り
-            </p>
-          </div>
-        </section>
-
-        <section className="mt-8">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-black tracking-widest text-indigo-500">
-                COLLECTION
-              </p>
-              <h3 className="text-xl font-black">最近の発見</h3>
-            </div>
-            <Trophy className="text-amber-500" size={22} />
-          </div>
-
-          {history.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-7 text-center">
-              <BookOpen className="mx-auto text-slate-300" size={30} />
-              <p className="mt-3 text-sm font-bold text-slate-500">
-                まだ名字を発見していません
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                ガチャを引いて最初の一枚を手に入れよう！
-              </p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {history.slice(0, 5).map((item, index) => (
-                <div
-                  key={`${item.name}-${index}`}
-                  className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${rarityStyle[item.rarity].color} text-lg font-black text-white`}
-                    >
-                      {item.rarity}
-                    </div>
-                    <div>
-                      <p className="font-black">{item.name}</p>
-                      <p className="text-xs text-slate-400">
-                        {item.reading}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="text-slate-300" size={19} />
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-4 text-center text-white">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15">
+                <div className="flex h-16 w-16 rotate-6 items-center justify-center rounded-2xl border border-white/40 bg-white/20">
+                  <Sparkles size={38} />
                 </div>
-              ))}
+              </div>
+              <p className="mt-4 text-[10px] font-bold tracking-[0.3em] text-white/70">
+                YOUR NEXT DESTINY
+              </p>
+              <h3 className="mt-2 text-xl font-black">
+                運命の一枚を引こう
+              </h3>
+              <p className="mt-2 text-xs text-white/80">
+                {message}
+              </p>
+              <button
+                onClick={draw}
+                disabled={isSummoning || coins < 100}
+                className="mt-5 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white py-3.5 text-base font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
+              >
+                <Zap size={19} />
+                ガチャを引く
+                <span className="text-xs">100 COIN</span>
+              </button>
             </div>
           )}
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
-          <div className="flex items-center gap-2 text-indigo-600">
-            <Crown size={20} />
-            <p className="font-black">名字コレクターへの道</p>
-          </div>
-          <p className="mt-2 text-sm leading-6 text-indigo-800/70">
-            さまざまな名字を集めて、あなただけのコレクションを完成させよう。
-          </p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-indigo-100">
-            <div className="h-full w-0 rounded-full bg-indigo-500" />
-          </div>
-          <p className="mt-2 text-right text-xs font-bold text-indigo-500">
-            COLLECTION START
-          </p>
-        </section>
+      {/* ステータス */}
+      <section className="mt-2 grid shrink-0 grid-cols-3 gap-2">
+        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
+          <Coins className="mx-auto text-amber-500" size={17} />
+          <p className="mt-1 text-base font-black">{coins.toLocaleString()}</p>
+          <p className="text-[9px] font-bold text-slate-400">所持コイン</p>
+        </div>
+        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
+          <BookOpen className="mx-auto text-indigo-500" size={17} />
+          <p className="mt-1 text-base font-black">{history.length}</p>
+          <p className="text-[9px] font-bold text-slate-400">発見した名字</p>
+        </div>
+        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
+          <Heart className="mx-auto text-rose-500" size={17} />
+          <p className="mt-1 text-base font-black">{favorites.length}</p>
+          <p className="text-[9px] font-bold text-slate-400">お気に入り</p>
+        </div>
+      </section>
 
-        <p className="mt-10 text-center text-[10px] font-bold tracking-[0.2em] text-slate-300">
-          MYOJI GACHA · JAPANESE SURNAME COLLECTION
-        </p>
+      {/* サウンド設定 */}
+      <section className="mt-2 flex shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2">
+        <span className="shrink-0 text-xs font-bold text-slate-600">
+          サウンド
+        </span>
+        <button
+          type="button"
+          onClick={() => setSoundEnabled((value) => !value)}
+          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black ${
+            soundEnabled
+              ? "bg-indigo-100 text-indigo-700"
+              : "bg-slate-100 text-slate-500"
+          }`}
+        >
+          {soundEnabled ? "ON" : "OFF"}
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={soundVolume}
+          onChange={(event) => setSoundVolume(Number(event.target.value))}
+          disabled={!soundEnabled}
+          className="min-w-0 flex-1 accent-indigo-600"
+        />
+        <span className="w-8 shrink-0 text-right text-[10px] font-bold text-slate-500">
+          {soundVolume}%
+        </span>
+      </section>
+
+      <p className="shrink-0 py-1 text-center text-[8px] font-bold tracking-widest text-slate-300">
+        MYOJI GACHA · JAPANESE SURNAME COLLECTION
+      </p>
+    </div>
+
+    {/* LR限定演出 */}
+    {card?.rarity === "LR" && (
+      <div className="legendary-overlay">
+        <div className="legendary-flash" />
+        <div className="legendary-particles" />
+        <div className="legendary-content">
+          <div className="legendary-crown">♛</div>
+          <p className="legendary-subtitle">THE ULTIMATE DISCOVERY</p>
+          <h2 className="legendary-title">LEGENDARY</h2>
+          <p className="legendary-rank">RARE</p>
+          <div className="legendary-line" />
+          <p className="legendary-message">伝説の名字、降臨。</p>
+        </div>
       </div>
-    </main>
-  );
-}
+    )}
+  </main>
+);
