@@ -119,10 +119,14 @@ export default function Home() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [history, setHistory] = useState<Surname[]>([]);
   const [message, setMessage] = useState("運命の名字に出会おう。");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+const [soundVolume, setSoundVolume] = useState(70);
   // ガチャサウンド用の音声エンジン
 const audioContextRef = useRef<AudioContext | null>(null);
 
 const playGachaSound = (type: string) => {
+  if (!soundEnabled || soundVolume === 0) return;
+
   try {
     const AudioContextClass = window.AudioContext;
 
@@ -155,8 +159,8 @@ const playGachaSound = (type: string) => {
 
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(
-        volume,
-        start + 0.025
+        volume * (soundVolume / 100),
+start + 0.025
       );
       gain.gain.exponentialRampToValueAtTime(
         0.0001,
@@ -274,6 +278,45 @@ const playGachaSound = (type: string) => {
 
   return (
     <main className="min-h-screen bg-[#f7f8fd] text-slate-800 pb-12">
+      <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+  <div className="flex items-center justify-between">
+    <span className="font-bold text-gray-800">
+      サウンド設定
+    </span>
+
+    <button
+      type="button"
+      onClick={() => setSoundEnabled((value) => !value)}
+      className={`rounded-full px-4 py-2 text-sm font-bold ${
+        soundEnabled
+          ? "bg-blue-100 text-blue-700"
+          : "bg-gray-100 text-gray-500"
+      }`}
+    >
+      {soundEnabled ? "ON" : "OFF"}
+    </button>
+  </div>
+
+  <div className="mt-4">
+    <div className="mb-2 flex justify-between text-sm text-gray-600">
+      <span>音量</span>
+      <span>{soundVolume}%</span>
+    </div>
+
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value={soundVolume}
+      onChange={(event) =>
+        setSoundVolume(Number(event.target.value))
+      }
+      disabled={!soundEnabled}
+      className="w-full accent-blue-600"
+    />
+  </div>
+</div>
 
       {/* LR限定・画面全体のレジェンド演出 */}
       {card?.rarity === "LR" && (
