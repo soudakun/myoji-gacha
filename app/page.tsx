@@ -132,6 +132,10 @@ const getPopulationNumber = (population: string) => {
 export default function Home() {
   const [coins, setCoins] = useState(1000);
   const [count, setCount] = useState(0);
+  const [singleDrawCount, setSingleDrawCount] = useState(() => {
+  if (typeof window === "undefined") return 0;
+  return Number(localStorage.getItem("singleDrawCount") || 0);
+});
   const [card, setCard] = useState<Surname | null>(null);
   const [isSummoning, setIsSummoning] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -143,6 +147,8 @@ const [soundVolume, setSoundVolume] = useState(70);
   const [sortMode, setSortMode] = useState("rarity");
 const [filterMode, setFilterMode] = useState("all");
 const [searchText, setSearchText] = useState("");
+  const isTenPullUnlocked = singleDrawCount >= 100;
+const tenPullProgress = Math.min(singleDrawCount, 100);
   // ガチャサウンド用の音声エンジン
 const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -256,6 +262,11 @@ start + 0.025
   const draw = () => {
     if (coins < 100) {
       setMessage("コインが足りません！");
+      setSingleDrawCount((prev) => {
+  const next = prev + 1;
+  localStorage.setItem("singleDrawCount", String(next));
+  return next;
+});
       return;
     }
 
