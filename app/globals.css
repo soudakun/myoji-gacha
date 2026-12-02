@@ -341,3 +341,144 @@ button:focus-visible {
 }
 
 
+/* ========================================
+   3Dトレーディングカード演出
+======================================== */
+
+/* カード本体の立体感 */
+.rarity-effect {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  border-radius: 18px;
+  box-shadow:
+    0 18px 35px rgba(15, 23, 42, 0.25),
+    0 6px 12px rgba(15, 23, 42, 0.18),
+    inset 0 2px 2px rgba(255, 255, 255, 0.8),
+    inset 0 -4px 8px rgba(15, 23, 42, 0.2);
+  transition:
+    box-shadow 0.35s ease,
+    filter 0.35s ease;
+}
+
+/* カード内側のメタリックな縁 */
+.rarity-effect::before {
+  inset: 0 !important;
+  border-radius: inherit;
+  opacity: 0.65;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* LR以外のホログラム */
+.rarity-effect:not(.rarity-lr)::after {
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255,255,255,0.02) 25%,
+      rgba(255,255,255,0.5) 42%,
+      rgba(255,255,255,0.08) 50%,
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      125deg,
+      rgba(255,255,255,0.08) 0px,
+      rgba(255,255,255,0.02) 3px,
+      transparent 6px,
+      transparent 12px
+    );
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: cardHologram 4s ease-in-out infinite;
+}
+
+/* カード表面の光沢 */
+.rarity-effect > div {
+  position: relative;
+  z-index: 2;
+}
+
+/* カードに光が走る */
+@keyframes cardHologram {
+  0% {
+    background-position: -150% 0, 0 0;
+    opacity: 0.25;
+  }
+  50% {
+    background-position: 150% 0, 0 0;
+    opacity: 0.75;
+  }
+  100% {
+    background-position: 350% 0, 0 0;
+    opacity: 0.25;
+  }
+}
+
+/* レアリティ別の立体感 */
+.rarity-n {
+  box-shadow:
+    0 12px 24px rgba(100,116,139,0.2),
+    inset 0 0 0 2px rgba(255,255,255,0.7);
+}
+
+.rarity-r {
+  box-shadow:
+    0 14px 28px rgba(59,130,246,0.3),
+    0 0 12px rgba(96,165,250,0.35),
+    inset 0 0 0 2px rgba(255,255,255,0.65);
+}
+
+.rarity-sr {
+  box-shadow:
+    0 16px 32px rgba(147,51,234,0.35),
+    0 0 20px rgba(192,132,252,0.5),
+    inset 0 0 0 2px rgba(255,255,255,0.7);
+}
+
+.rarity-ssr {
+  box-shadow:
+    0 18px 36px rgba(202,138,4,0.4),
+    0 0 25px rgba(250,204,21,0.55),
+    inset 0 0 0 2px rgba(255,255,255,0.85);
+}
+
+.rarity-ur {
+  box-shadow:
+    0 18px 40px rgba(220,38,38,0.45),
+    0 0 32px rgba(251,191,36,0.7),
+    inset 0 0 0 3px rgba(255,255,255,0.9);
+}
+
+.rarity-lr {
+  box-shadow:
+    0 20px 45px rgba(168,85,247,0.5),
+    0 0 35px rgba(250,204,21,0.8),
+    inset 0 0 0 3px rgba(255,255,255,0.95);
+}
+
+/* タッチ・マウス操作時の反応 */
+.rarity-effect:hover {
+  filter: brightness(1.08) saturate(1.12);
+  box-shadow:
+    0 24px 45px rgba(15,23,42,0.3),
+    0 0 24px rgba(255,255,255,0.35),
+    inset 0 2px 3px rgba(255,255,255,0.9);
+}
+
+/* スマートフォンでのタッチ反応 */
+.rarity-effect:active {
+  filter: brightness(1.12) saturate(1.2);
+}
+
+/* カード登場時の奥行き */
+.card-reveal {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 18px 18px rgba(15,23,42,0.2));
+}
+
+
+
