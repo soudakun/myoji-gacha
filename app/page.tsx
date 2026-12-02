@@ -358,42 +358,22 @@ return (
       <section className="flex min-h-0 flex-1 flex-col">
         
 {/* 10連ガチャ解放進捗 */}
-<div className="mb-2 shrink-0 rounded-xl border border-indigo-100 bg-white px-3 py-2">
+<div className="mb-1 shrink-0 rounded-xl border border-indigo-100 bg-white px-3 py-1.5">
   <div className="flex items-center justify-between gap-2">
-    <div className="min-w-0">
-      <p className="text-[9px] font-black tracking-widest text-indigo-500">
-        SPECIAL UNLOCK
-      </p>
-      <p className="text-xs font-black text-slate-800">
-        {isTenPullUnlocked ? "10連ガチャ解放！" : "10連ガチャ解放まで"}
-      </p>
-    </div>
-
-    <div className="shrink-0 text-right">
-      <span className="text-base font-black text-indigo-600">
-        {tenPullProgress}
-      </span>
-      <span className="text-[10px] font-bold text-slate-400"> / 100回</span>
-      {!isTenPullUnlocked && (
-        <p className="text-[9px] font-bold text-slate-400">
-          あと {100 - tenPullProgress} 回
-        </p>
-      )}
-    </div>
+    <p className="text-[10px] font-black text-slate-700">
+      {isTenPullUnlocked ? "✨ 10連ガチャ解放！" : "10連ガチャ解放まで"}
+    </p>
+    <p className="text-[10px] font-black text-indigo-600">
+      {tenPullProgress} / 100回
+      {!isTenPullUnlocked && `（あと${100 - tenPullProgress}回）`}
+    </p>
   </div>
-
-  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+  <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
     <div
       className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 transition-all duration-500"
       style={{ width: `${tenPullProgress}%` }}
     />
   </div>
-
-  {isTenPullUnlocked && (
-    <p className="mt-1 text-center text-[9px] font-black text-amber-600">
-      ✨ 10連ガチャが解放されました！
-    </p>
-  )}
 </div>
 
 <div className="mb-2 flex shrink-0 items-center justify-between">
@@ -408,7 +388,7 @@ return (
           </span>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col rounded-[1.6rem] border border-indigo-100 bg-white p-3 shadow-lg shadow-indigo-100/40">
+        <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-indigo-100 bg-white p-2 shadow-lg shadow-indigo-100/40">
           {isSummoning ? (
             <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-3 text-center text-white">
               <div className="absolute inset-0 summon-rays" />
@@ -492,57 +472,68 @@ return (
               </div>
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-4 text-center text-white">
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15">
-                <div className="flex h-16 w-16 rotate-6 items-center justify-center rounded-2xl border border-white/40 bg-white/20">
-                  <Sparkles size={38} />
-                </div>
-              </div>
-              <p className="mt-4 text-[10px] font-bold tracking-[0.3em] text-white/70">
-                YOUR NEXT DESTINY
-              </p>
-              <h3 className="mt-2 text-xl font-black">
-                運命の一枚を引こう
-              </h3>
-              <p className="mt-2 text-xs text-white/80">
-                {message}
-              </p>
-              <button
-                onClick={draw}
-                disabled={isSummoning || coins < 100}
-                className="mt-5 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white py-3.5 text-base font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
-              >
-                <Zap size={19} />
-                ガチャを引く
-                <span className="text-xs">100 COIN</span>
-              </button>
-            </div>
+            
+<div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 px-3 text-center text-white">
+  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15">
+    <div className="flex h-12 w-12 rotate-6 items-center justify-center rounded-2xl border border-white/40 bg-white/20">
+      <Sparkles size={30} />
+    </div>
+  </div>
+
+  <p className="mt-2 text-[9px] font-bold tracking-[0.3em] text-white/70">
+    YOUR NEXT DESTINY
+  </p>
+
+  <h3 className="mt-1 text-lg font-black">
+    運命の一枚を引こう
+  </h3>
+
+  <p className="mt-1 text-[11px] text-white/80">
+    {message}
+  </p>
+
+  <button
+    onClick={draw}
+    disabled={isSummoning || coins < 100}
+    className="mt-3 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
+  >
+    <Zap size={18} />
+    ガチャを引く
+    <span className="text-xs">100 COIN</span>
+  </button>
+</div>
+
           )}
         </div>
       </section>
+      
+{/* ステータス */}
+<section className="mt-1 grid shrink-0 grid-cols-3 gap-1.5">
+  <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-100 bg-white px-1 py-1.5">
+    <Coins className="text-amber-500" size={14} />
+    <div>
+      <p className="text-xs font-black">{coins.toLocaleString()}</p>
+      <p className="text-[8px] font-bold text-slate-400">所持コイン</p>
+    </div>
+  </div>
 
-      {/* ステータス */}
-      <section className="mt-2 grid shrink-0 grid-cols-3 gap-2">
-        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
-          <Coins className="mx-auto text-amber-500" size={17} />
-          <p className="mt-1 text-base font-black">{coins.toLocaleString()}</p>
-          <p className="text-[9px] font-bold text-slate-400">所持コイン</p>
-        </div>
-        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
-          <BookOpen className="mx-auto text-indigo-500" size={17} />
-          <p className="mt-1 text-base font-black">{history.length}</p>
-          <p className="text-[9px] font-bold text-slate-400">発見した名字</p>
-        </div>
-        <div className="rounded-xl border border-slate-100 bg-white px-2 py-2 text-center">
-          <Heart className="mx-auto text-rose-500" size={17} />
-          <p className="mt-1 text-base font-black">{favorites.length}</p>
-          <p className="text-[9px] font-bold text-slate-400">お気に入り</p>
-        </div>
-      </section>
+  <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-100 bg-white px-1 py-1.5">
+    <BookOpen className="text-indigo-500" size={14} />
+    <div>
+      <p className="text-xs font-black">{history.length}</p>
+      <p className="text-[8px] font-bold text-slate-400">発見した名字</p>
+    </div>
+  </div>
 
-      <p className="shrink-0 py-1 text-center text-[8px] font-bold tracking-widest text-slate-300">
-        MYOJI GACHA · JAPANESE SURNAME COLLECTION
-      </p>
+  <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-100 bg-white px-1 py-1.5">
+    <Heart className="text-rose-500" size={14} />
+    <div>
+      <p className="text-xs font-black">{favorites.length}</p>
+      <p className="text-[8px] font-bold text-slate-400">お気に入り</p>
+    </div>
+  </div>
+</section>
+
     </div>
 
     {/* 各タブの画面 */}
