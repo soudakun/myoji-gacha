@@ -1319,33 +1319,35 @@ return (
       </div>
     )}
 
-    {/* 下部タブメニュー */}
-    <nav className="z-20 grid w-full shrink-0 grid-cols-5 border-t border-slate-200 bg-white px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2">
-      {[
-        { name: "ガチャ", icon: Sparkles },
-        { name: "図鑑", icon: BookOpen },
-        { name: "ミッション", icon: Trophy },
-        { name: "お気に入り", icon: Heart },
-        { name: "設定", icon: Settings },
-      ].map((tab) => {
-        const Icon = tab.icon;
-        const selected = activeTab === tab.name;
 
-        return (
-          <button
-            key={tab.name}
-            type="button"
-            onClick={() => setActiveTab(tab.name)}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-bold transition ${
-              selected ? "bg-indigo-50 text-indigo-600" : "text-slate-400"
-            }`}
-          >
-            <Icon size={20} strokeWidth={selected ? 2.7 : 2} />
-            <span>{tab.name}</span>
-          </button>
-        );
-      })}
-    </nav>
+{/* 下部タブメニュー */}
+<nav className="z-20 grid w-full shrink-0 grid-cols-5 border-t border-slate-200 bg-white px-1 pb-[max(env(safe-area-inset-bottom),4px)] pt-1">
+  {[
+    { name: "ガチャ", icon: Sparkles },
+    { name: "図鑑", icon: BookOpen },
+    { name: "ミッション", icon: Trophy },
+    { name: "お気に入り", icon: Heart },
+    { name: "設定", icon: Settings },
+  ].map((tab) => {
+    const Icon = tab.icon;
+    const selected = activeTab === tab.name;
+
+    return (
+      <button
+        key={tab.name}
+        type="button"
+        onClick={() => setActiveTab(tab.name)}
+        className={`flex min-w-0 flex-col items-center justify-center gap-0 rounded-lg py-1 text-[9px] font-bold transition ${
+          selected ? "bg-indigo-50 text-indigo-600" : "text-slate-400"
+        }`}
+      >
+        <Icon size={17} strokeWidth={selected ? 2.7 : 2} />
+        <span>{tab.name}</span>
+      </button>
+    );
+  })}
+</nav>
+
 
     {/* LR限定演出 */}
 
