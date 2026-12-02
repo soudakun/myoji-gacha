@@ -481,4 +481,89 @@ button:focus-visible {
 }
 
 
+/* =================================
+   立体トレーディングカード強化
+================================= */
+
+.rarity-effect {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transform: perspective(1000px)
+    rotateX(3deg)
+    rotateY(-2deg)
+    translateZ(0);
+  box-shadow:
+    0 3px 5px rgba(15, 23, 42, 0.12),
+    0 12px 24px rgba(15, 23, 42, 0.18),
+    0 25px 45px rgba(15, 23, 42, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  transition:
+    transform 0.45s ease,
+    box-shadow 0.45s ease;
+  animation: cardFloat3D 4s ease-in-out infinite;
+}
+
+/* カード内部に奥行きを追加 */
+.rarity-effect > div {
+  transform: translateZ(16px);
+}
+
+/* カードの縁に立体的な光 */
+.rarity-effect {
+  outline: 1px solid rgba(255, 255, 255, 0.75);
+  outline-offset: -5px;
+}
+
+/* カードの浮遊アニメーション */
+@keyframes cardFloat3D {
+  0%, 100% {
+    transform: perspective(1000px)
+      rotateX(3deg)
+      rotateY(-2deg)
+      translateY(0);
+  }
+  50% {
+    transform: perspective(1000px)
+      rotateX(1deg)
+      rotateY(2deg)
+      translateY(-5px);
+  }
+}
+
+/* レアリティ別の立体的な影 */
+.rarity-n {
+  box-shadow: 0 12px 25px rgba(100, 116, 139, 0.2);
+}
+
+.rarity-r {
+  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.2);
+}
+
+.rarity-sr {
+  box-shadow:
+    0 12px 30px rgba(99, 102, 241, 0.3),
+    0 0 18px rgba(139, 92, 246, 0.2);
+}
+
+.rarity-ssr {
+  box-shadow:
+    0 12px 30px rgba(234, 179, 8, 0.35),
+    0 0 25px rgba(250, 204, 21, 0.3);
+}
+
+.rarity-ur {
+  box-shadow:
+    0 15px 35px rgba(168, 85, 247, 0.4),
+    0 0 30px rgba(236, 72, 153, 0.3);
+}
+
+.rarity-lr {
+  box-shadow:
+    0 15px 40px rgba(236, 72, 153, 0.4),
+    0 0 35px rgba(99, 102, 241, 0.4);
+}
+
+
+
 
