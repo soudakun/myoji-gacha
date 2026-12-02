@@ -137,7 +137,11 @@ export default function Home() {
   return Number(localStorage.getItem("singleDrawCount") || 0);
 });
   const [card, setCard] = useState<Surname | null>(null);
-  const [isSummoning, setIsSummoning] = useState(false);
+  const [tenPullResults, setTenPullResults] = useState<Surname[]>([]);
+const [tenPullIndex, setTenPullIndex] = useState(0);
+const [isTenPullActive, setIsTenPullActive] = useState(false);
+const [isTenPullSummary, setIsTenPullSummary] = useState(false);
+const [isSummoning, setIsSummoning] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [history, setHistory] = useState<Surname[]>([]);
   const [message, setMessage] = useState("運命の名字に出会おう。");
@@ -301,9 +305,75 @@ const draw = () => {
     setMessage("新しい名字を発見しました！");
     setIsSummoning(false);
   }, 2400);
+}; 
+
+
+const startTenPull = () => {
+  if (!isTenPullUnlocked) {
+    setMessage("単発ガチャを100回引くと解放されます！");
+    return;
+  }
+
+  if (coins < 1000) {
+    setMessage("10連ガチャには1,000コイン必要です！");
+    return;
+  }
+
+  if (isSummoning || isTenPullActive) return;
+
+  const results = Array.from({ length: 10 }, () => {
+    return surnames[Math.floor(Math.random() * surnames.length)];
+  });
+
+  setCoins((value) => value - 1000);
+  setCount((value) => value + 10);
+  setTenPullResults(results);
+  setTenPullIndex(0);
+  setIsTenPullActive(true);
+  setIsTenPullSummary(false);
+  setCard(null);
+  setIsSummoning(true);
+  setMessage("10枚の名字を召喚中...");
+
+  playGachaSound("summon");
+
+  window.setTimeout(() => {
+    setIsSummoning(false);
+    setCard(results[0]);
+    setHistory((value) => [...results.slice(0, 1), ...value]);
+    playGachaSound(results[0].rarity);
+    setMessage("1枚目のカードが現れました！");
+  }, 2400);
 };
 
+const revealNextTenPull = () => {
+  const nextIndex = tenPullIndex + 1;
 
+  if (nextIndex >= 10) {
+    setIsTenPullActive(false);
+    setIsTenPullSummary(true);
+    setCard(null);
+    return;
+  }
+
+  const nextCard = tenPullResults[nextIndex];
+
+  setTenPullIndex(nextIndex);
+  setCard(nextCard);
+  setHistory((value) => [nextCard, ...value]);
+  playGachaSound(nextCard.rarity);
+  setMessage(`${nextIndex + 1}枚目のカードが現れました！`);
+};
+
+const closeTenPullSummary = () => {
+  setIsTenPullSummary(false);
+  setTenPullResults([]);
+  setTenPullIndex(0);
+  setCard(null);
+  setMessage("次の名字との出会いを待っています。");
+};
+
+  
   const toggleFavorite = () => {
     if (!card) return;
 
@@ -389,6 +459,47 @@ return (
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-indigo-100 bg-white p-2 shadow-lg shadow-indigo-100/40">
+          {isTenPullSummary ? (
+  <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="shrink-0 py-2 text-center">
+      <p className="text-[9px] font-black tracking-widest text-indigo-500">
+        10 PULL RESULT
+      </p>
+      <h3 className="text-xl font-black">10連ガチャ結果</h3>
+      <p className="text-xs text-slate-500">今回出会った10個の名字</p>
+    </div>
+
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="grid grid-cols-2 gap-2">
+        {tenPullResults.map((result, index) => {
+          const resultStyle = rarityStyle[result.rarity];
+
+          return (
+            <div
+              key={`${index}-${result.name}`}
+              className={`rounded-xl border ${resultStyle.border} bg-gradient-to-br ${resultStyle.color} p-2 text-center text-white`}
+            >
+              <p className="text-[9px] font-black">
+                {index + 1}枚目 · {result.rarity}
+              </p>
+              <p className="mt-1 text-xl font-black">{result.name}</p>
+              <p className="text-[10px] font-bold text-white/80">
+                {result.reading}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <button
+      onClick={closeTenPullSummary}
+      className="mt-2 shrink-0 rounded-xl bg-indigo-600 py-3 text-sm font-black text-white"
+    >
+      ガチャ画面に戻る
+    </button>
+  </div>
+) : isSummoning ? (
           {isSummoning ? (
             <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-3 text-center text-white">
               <div className="absolute inset-0 summon-rays" />
@@ -462,13 +573,24 @@ return (
                   <Heart size={16} fill={isFavorite ? "currentColor" : "none"} />
                   {isFavorite ? "お気に入り済み" : "お気に入り"}
                 </button>
-                <button
-                  onClick={resetCard}
-                  className="flex items-center justify-center gap-1 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-600"
-                >
-                  <RotateCcw size={15} />
-                  次のガチャへ
-                </button>
+                
+<button
+  onClick={isTenPullActive ? revealNextTenPull : resetCard}
+  className="flex items-center justify-center gap-1 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-600"
+>
+  {isTenPullActive ? (
+    <>
+      <ChevronRight size={15} />
+      {tenPullIndex === 9 ? "10枚の結果を見る" : "次のカードへ"}
+    </>
+  ) : (
+    <>
+      <RotateCcw size={15} />
+      次のガチャへ
+    </>
+  )}
+</button>
+
               </div>
             </div>
           ) : (
@@ -492,8 +614,29 @@ return (
     {message}
   </p>
 
+  
+<div className="mt-3 grid w-full shrink-0 grid-cols-2 gap-2">
   <button
     onClick={draw}
+    disabled={isSummoning || coins < 100 || isTenPullActive}
+    className="flex items-center justify-center gap-1 rounded-xl bg-white py-3 text-sm font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
+  >
+    <Zap size={17} />
+    単発ガチャ
+    <span className="text-[10px]">100</span>
+  </button>
+
+  <button
+    onClick={startTenPull}
+    disabled={!isTenPullUnlocked || coins < 1000 || isSummoning || isTenPullActive}
+    className="flex items-center justify-center gap-1 rounded-xl bg-amber-300 py-3 text-sm font-black text-amber-950 shadow-xl transition active:scale-95 disabled:opacity-40"
+  >
+    <Sparkles size={17} />
+    10連ガチャ
+    <span className="text-[10px]">1,000</span>
+  </button>
+</div>
+
     disabled={isSummoning || coins < 100}
     className="mt-3 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
   >
