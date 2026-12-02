@@ -356,6 +356,50 @@ return (
 
       {/* ガチャエリア */}
       <section className="flex min-h-0 flex-1 flex-col">
+        
+{/* 10連ガチャ解放進捗 */}
+<div className="mb-3 rounded-2xl border border-indigo-100 bg-white p-3 shadow-sm">
+  <div className="flex items-center justify-between">
+    <div>
+      <p className="text-[10px] font-black tracking-widest text-indigo-500">
+        SPECIAL UNLOCK
+      </p>
+      <p className="mt-1 text-sm font-black text-slate-800">
+        {isTenPullUnlocked
+          ? "10連ガチャ解放！"
+          : "10連ガチャを目指そう！"}
+      </p>
+    </div>
+
+    <div className="text-right">
+      <p className="text-xl font-black text-indigo-600">
+        {tenPullProgress}<span className="text-xs text-slate-400"> / 100</span>
+      </p>
+      <p className="text-[9px] font-bold text-slate-400">
+        {isTenPullUnlocked ? "UNLOCKED" : `あと ${100 - tenPullProgress} 回`}
+      </p>
+    </div>
+  </div>
+
+  <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
+    <div
+      className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-500"
+      style={{ width: `${tenPullProgress}%` }}
+    />
+  </div>
+
+  {isTenPullUnlocked && (
+    <div className="mt-2 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-100 px-3 py-2 text-center">
+      <p className="text-xs font-black text-amber-700">
+        ✨ SPECIAL GACHA UNLOCKED ✨
+      </p>
+      <p className="mt-1 text-[10px] font-bold text-amber-600">
+        100回達成！10連ガチャに挑戦できます。
+      </p>
+    </div>
+  )}
+</div>
+
         <div className="mb-2 flex shrink-0 items-center justify-between">
           <div>
             <p className="text-[9px] font-black tracking-widest text-indigo-500">
