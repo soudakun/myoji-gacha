@@ -259,37 +259,50 @@ start + 0.025
 };
 　
   
-  const draw = () => {
-    if (coins < 100) {
-      setMessage("コインが足りません！");
-      setSingleDrawCount((prev) => {
-  const next = prev + 1;
-  localStorage.setItem("singleDrawCount", String(next));
-  return next;
-});
-      return;
-    }
 
-    if (isSummoning) return;
-    playGachaSound("summon");
+const draw = () => {
+  // コインが足りない場合はガチャを引かない
+  if (coins < 100) {
+    setMessage("コインが足りません！");
+    return;
+  }
 
-    const result =
-      surnames[Math.floor(Math.random() * surnames.length)];
+  // 召喚中の重複操作を防止
+  if (isSummoning) return;
 
-    setCoins((value) => value - 100);
-    setCount((value) => value + 1);
-    setCard(null);
-    setIsSummoning(true);
-    setMessage("運命の名字を召喚中...");
+  // ガチャ開始音
+  playGachaSound("summon");
 
-    window.setTimeout(() => {
-      setCard(result);
-      setHistory((value) => [result, ...value]);
-      playGachaSound(result.rarity);
-      setMessage("新しい名字を発見しました！");
-      setIsSummoning(false);
-    }, 2400);
-  };
+  // ランダムに名字を選択
+  const result =
+    surnames[Math.floor(Math.random() * surnames.length)];
+
+  // コインと累計回数を更新
+  setCoins((value) => value - 100);
+  setCount((value) => value + 1);
+
+  // 単発ガチャの回数を記録
+  setSingleDrawCount((prev) => {
+    const next = prev + 1;
+    localStorage.setItem("singleDrawCount", String(next));
+    return next;
+  });
+
+  // 召喚演出を開始
+  setCard(null);
+  setIsSummoning(true);
+  setMessage("運命の名字を召喚中...");
+
+  // 2.4秒後にカードを公開
+  window.setTimeout(() => {
+    setCard(result);
+    setHistory((value) => [result, ...value]);
+    playGachaSound(result.rarity);
+    setMessage("新しい名字を発見しました！");
+    setIsSummoning(false);
+  }, 2400);
+};
+
 
   const toggleFavorite = () => {
     if (!card) return;
