@@ -357,7 +357,6 @@ return (
       {/* ガチャエリア */}
       <section className="flex min-h-0 flex-1 flex-col">
         
-
 {/* 10連ガチャ解放進捗 */}
 <div className="mb-2 shrink-0 rounded-xl border border-indigo-100 bg-white px-3 py-2">
   <div className="flex items-center justify-between gap-2">
@@ -397,27 +396,7 @@ return (
   )}
 </div>
 
-
-  <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
-    <div
-      className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-500"
-      style={{ width: `${tenPullProgress}%` }}
-    />
-  </div>
-
-  {isTenPullUnlocked && (
-    <div className="mt-2 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-100 px-3 py-2 text-center">
-      <p className="text-xs font-black text-amber-700">
-        ✨ SPECIAL GACHA UNLOCKED ✨
-      </p>
-      <p className="mt-1 text-[10px] font-bold text-amber-600">
-        100回達成！10連ガチャに挑戦できます。
-      </p>
-    </div>
-  )}
-</div>
-
-        <div className="mb-2 flex shrink-0 items-center justify-between">
+<div className="mb-2 flex shrink-0 items-center justify-between">
           <div>
             <p className="text-[9px] font-black tracking-widest text-indigo-500">
               SURNAME SUMMON
