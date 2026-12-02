@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Sparkles,
   Heart,
@@ -129,8 +129,100 @@ const getPopulationNumber = (population: string) => {
   return 0;
 };
 
+type MissionPeriod = {
+  period: string;
+  count: number;
+  claimed: boolean;
+};
+
+type MissionProgress = {
+  daily: MissionPeriod;
+  weekly: MissionPeriod;
+  monthly: MissionPeriod;
+};
+
+const getMissionPeriods = () => {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  const daily = `${year}-${month}-${day}`;
+
+  const monday = new Date(year, now.getMonth(), now.getDate());
+  const dayOfWeek = monday.getDay();
+  monday.setDate(monday.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+
+  const weekly = [
+    monday.getFullYear(),
+    String(monday.getMonth() + 1).padStart(2, "0"),
+    String(monday.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const monthly = `${year}-${month}`;
+
+  return { daily, weekly, monthly };
+};
+
+const createMissionProgress = (): MissionProgress => {
+  const periods = getMissionPeriods();
+
+  return {
+    daily: {
+      period: periods.daily,
+      count: 0,
+      claimed: false,
+    },
+    weekly: {
+      period: periods.weekly,
+      count: 0,
+      claimed: false,
+    },
+    monthly: {
+      period: periods.monthly,
+      count: 0,
+      claimed: false,
+    },
+  };
+};
+
 export default function Home() {
   const [coins, setCoins] = useState(1000);
+  const [missionProgress, setMissionProgress] = useState<MissionProgress>(() => {
+  if (typeof window === "undefined") {
+    return createMissionProgress();
+  }
+
+  const saved = localStorage.getItem("missionProgress");
+
+  if (!saved) {
+    return createMissionProgress();
+  }
+
+  try {
+    const parsed = JSON.parse(saved) as MissionProgress;
+    const current = getMissionPeriods();
+    const initial = createMissionProgress();
+
+    return {
+      daily:
+        parsed.daily?.period === current.daily
+          ? parsed.daily
+          : initial.daily,
+      weekly:
+        parsed.weekly?.period === current.weekly
+          ? parsed.weekly
+          : initial.weekly,
+      monthly:
+        parsed.monthly?.period === current.monthly
+          ? parsed.monthly
+          : initial.monthly,
+    };
+  } catch {
+    return createMissionProgress();
+  }
+});
   const [count, setCount] = useState(0);
   const [singleDrawCount, setSingleDrawCount] = useState(() => {
   if (typeof window === "undefined") return 0;
@@ -284,6 +376,7 @@ const draw = () => {
   // コインと累計回数を更新
   setCoins((value) => value - 100);
   setCount((value) => value + 1);
+  updateMissionProgress(1);
 
   // 単発ガチャの回数を記録
   setSingleDrawCount((prev) => {
@@ -327,6 +420,7 @@ const startTenPull = () => {
 
   setCoins((value) => value - 1000);
   setCount((value) => value + 10);
+  updateMissionProgress(10);
   setTenPullResults(results);
   setTenPullIndex(0);
   setIsTenPullActive(true);
@@ -373,6 +467,66 @@ const closeTenPullSummary = () => {
   setMessage("次の名字との出会いを待っています。");
 };
 
+const updateMissionProgress = (amount: number) => {
+  const current = getMissionPeriods();
+
+  setMissionProgress((prev) => {
+    const daily =
+      prev.daily.period === current.daily
+        ? prev.daily
+        : { period: current.daily, count: 0, claimed: false };
+
+    const weekly =
+      prev.weekly.period === current.weekly
+        ? prev.weekly
+        : { period: current.weekly, count: 0, claimed: false };
+
+    const monthly =
+      prev.monthly.period === current.monthly
+        ? prev.monthly
+        : { period: current.monthly, count: 0, claimed: false };
+
+    return {
+      daily: { ...daily, count: daily.count + amount },
+      weekly: { ...weekly, count: weekly.count + amount },
+      monthly: { ...monthly, count: monthly.count + amount },
+    };
+  });
+};
+
+const claimMissionReward = (
+  type: "daily" | "weekly" | "monthly"
+) => {
+  const settings = {
+    daily: { target: 1, reward: 50 },
+    weekly: { target: 10, reward: 200 },
+    monthly: { target: 50, reward: 1000 },
+  };
+
+  const current = getMissionPeriods();
+  const mission = missionProgress[type];
+  const period = current[type];
+
+  const currentMission =
+    mission.period === period
+      ? mission
+      : { period, count: 0, claimed: false };
+
+  if (currentMission.count < settings[type].target) return;
+
+  if (currentMission.claimed) return;
+
+  setMissionProgress((prev) => ({
+    ...prev,
+    [type]: {
+      ...currentMission,
+      claimed: true,
+    },
+  }));
+
+  setCoins((value) => value + settings[type].reward);
+  setMessage("ミッション報酬を獲得しました！");
+};  
   
   const toggleFavorite = () => {
     if (!card) return;
@@ -391,6 +545,12 @@ const closeTenPullSummary = () => {
 
   const isFavorite = card ? favorites.includes(card.name) : false;
   const style = card ? rarityStyle[card.rarity] : null;
+  useEffect(() => {
+  localStorage.setItem(
+    "missionProgress",
+    JSON.stringify(missionProgress)
+  );
+}, [missionProgress]);
 
   
 return (
@@ -889,49 +1049,167 @@ return (
         })()}
 
 
-        {/* ミッション */}
-        {activeTab === "ミッション" && (
-          <section>
-            <p className="text-xs font-black tracking-widest text-indigo-500">CHALLENGE</p>
-            <h2 className="mt-1 text-2xl font-black">ミッション</h2>
-            <p className="mt-1 text-sm text-slate-500">ミッションに挑戦して報酬を目指そう。</p>
+{/* ミッション */}
+{activeTab === "ミッション" && (() => {
+  const current = getMissionPeriods();
 
-            {[
-              { title: "デイリーミッション", subtitle: "毎日のチャレンジ", target: 1, reward: 50 },
-              { title: "ウィークリーミッション", subtitle: "1週間のチャレンジ", target: 10, reward: 200 },
-              { title: "マンスリーミッション", subtitle: "1か月のチャレンジ", target: 50, reward: 1000 },
-            ].map((mission) => (
-              <div key={mission.title} className="mt-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-black">{mission.title}</h3>
-                    <p className="mt-1 text-xs text-slate-400">{mission.subtitle}</p>
-                  </div>
-                  <div className="rounded-xl bg-amber-50 px-3 py-2 text-center text-amber-600">
-                    <Coins size={18} className="mx-auto" />
-                    <p className="text-xs font-black">{mission.reward}</p>
-                  </div>
+  const missions = [
+    {
+      type: "daily" as const,
+      title: "デイリーミッション",
+      subtitle: "毎日挑戦しよう",
+      target: 1,
+      reward: 50,
+      progress:
+        missionProgress.daily.period === current.daily
+          ? missionProgress.daily.count
+          : 0,
+      claimed:
+        missionProgress.daily.period === current.daily &&
+        missionProgress.daily.claimed,
+      icon: "☀️",
+    },
+    {
+      type: "weekly" as const,
+      title: "ウィークリーミッション",
+      subtitle: "1週間のチャレンジ",
+      target: 10,
+      reward: 200,
+      progress:
+        missionProgress.weekly.period === current.weekly
+          ? missionProgress.weekly.count
+          : 0,
+      claimed:
+        missionProgress.weekly.period === current.weekly &&
+        missionProgress.weekly.claimed,
+      icon: "🏆",
+    },
+    {
+      type: "monthly" as const,
+      title: "マンスリーミッション",
+      subtitle: "1か月の大きな目標",
+      target: 50,
+      reward: 1000,
+      progress:
+        missionProgress.monthly.period === current.monthly
+          ? missionProgress.monthly.count
+          : 0,
+      claimed:
+        missionProgress.monthly.period === current.monthly &&
+        missionProgress.monthly.claimed,
+      icon: "👑",
+    },
+  ];
+
+  return (
+    <section>
+      <p className="text-xs font-black tracking-widest text-indigo-500">
+        CHALLENGE
+      </p>
+
+      <h2 className="mt-1 text-2xl font-black">ミッション</h2>
+
+      <p className="mt-1 text-sm text-slate-500">
+        挑戦を達成してコインを獲得しよう！
+      </p>
+
+      <div className="mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-4 text-white shadow-lg">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-white/70">
+              MISSION REWARD
+            </p>
+            <p className="mt-1 text-lg font-black">
+              毎日挑戦してコインをGET！
+            </p>
+          </div>
+          <Trophy size={34} />
+        </div>
+      </div>
+
+      {missions.map((mission) => {
+        const completed = mission.progress >= mission.target;
+
+        return (
+          <div
+            key={mission.type}
+            className="mt-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{mission.icon}</span>
+                <div>
+                  <h3 className="font-black">
+                    {mission.title}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    {mission.subtitle}
+                  </p>
                 </div>
-                <p className="mt-4 text-xs font-bold text-slate-500">
-                  ガチャを引く：{Math.min(count, mission.target)} / {mission.target}回
-                </p>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
-                    style={{ width: `${Math.min((count / mission.target) * 100, 100)}%` }}
-                  />
-                </div>
-                <p className="mt-2 text-right text-[10px] font-bold text-slate-400">
-                  {count >= mission.target ? "目標達成！" : "チャレンジ中"}
+              </div>
+
+              <div className="rounded-xl bg-amber-50 px-3 py-2 text-center text-amber-600">
+                <Coins size={18} className="mx-auto" />
+                <p className="text-xs font-black">
+                  {mission.reward}
                 </p>
               </div>
-            ))}
+            </div>
 
-            <p className="mt-4 text-[10px] leading-5 text-slate-400">
-              ※現在は累計ガチャ回数を使った表示です。日付ごとの進捗リセットや報酬受け取り機能は今後実装します。
-            </p>
-          </section>
-        )}
+            <div className="mt-4 flex items-center justify-between">
+              <p className="text-xs font-bold text-slate-500">
+                ガチャを引く
+              </p>
+              <p className="text-xs font-black text-indigo-600">
+                {Math.min(mission.progress, mission.target)}
+                {" / "}
+                {mission.target}回
+              </p>
+            </div>
+
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 transition-all duration-500"
+                style={{
+                  width: `${Math.min(
+                    (mission.progress / mission.target) * 100,
+                    100
+                  )}%`,
+                }}
+              />
+            </div>
+
+            <div className="mt-3">
+              {mission.claimed ? (
+                <div className="rounded-xl bg-emerald-50 py-3 text-center text-sm font-black text-emerald-600">
+                  <span>✓ 報酬受け取り済み</span>
+                </div>
+              ) : completed ? (
+                <button
+                  onClick={() => claimMissionReward(mission.type)}
+                  className="w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 py-3 text-sm font-black text-white shadow-md transition active:scale-95"
+                >
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Coins size={17} />
+                    {mission.reward.toLocaleString()}コインを受け取る
+                  </span>
+                </button>
+              ) : (
+                <div className="rounded-xl bg-slate-50 py-3 text-center text-xs font-bold text-slate-400">
+                  {mission.target - mission.progress}回で達成！
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      <p className="mt-4 text-center text-[10px] leading-5 text-slate-400">
+        ※進捗と報酬の受け取り状況は、この端末のブラウザに保存されます。
+      </p>
+    </section>
+  );
+})()}
 
         {/* お気に入り */}
         {activeTab === "お気に入り" && (
