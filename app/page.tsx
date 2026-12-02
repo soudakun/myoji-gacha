@@ -500,7 +500,6 @@ return (
     </button>
   </div>
 ) : isSummoning ? (
-          {isSummoning ? (
             <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.2rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 px-3 text-center text-white">
               <div className="absolute inset-0 summon-rays" />
               <div className="absolute h-40 w-40 rounded-full bg-fuchsia-400/30 blur-3xl animate-pulse" />
@@ -637,13 +636,7 @@ return (
   </button>
 </div>
 
-    disabled={isSummoning || coins < 100}
-    className="mt-3 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-black text-indigo-600 shadow-xl transition active:scale-95 disabled:opacity-50"
-  >
-    <Zap size={18} />
-    ガチャを引く
-    <span className="text-xs">100 COIN</span>
-  </button>
+
 </div>
 
           )}
